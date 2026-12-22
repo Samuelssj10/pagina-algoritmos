@@ -41,6 +41,10 @@ pre code { background: none; padding: 0; font-size: 1em; }
 #abrir-menu { display: none; }
 
 .marco { display: grid; grid-template-columns: 18rem minmax(0, 1fr); }
+.sin-menu .marco { grid-template-columns: minmax(0, 1fr); }
+.sin-menu #menu, .sin-menu #abrir-menu { display: none !important; }
+.sin-menu main { width: 100%; max-width: 80rem; margin: 0 auto; }
+.sin-menu :is(.lectura, .laboratorio, main > section) { max-width: 48rem; margin-inline: auto; }
 #menu { position: sticky; top: 3.5rem; height: calc(100vh - 3.5rem); overflow-y: auto; padding: 1rem; background: var(--panel); border-right: 1px solid var(--borde); }
 #menu h2 { font-size: .9rem; color: var(--tenue); margin: 1.2rem 0 .3rem; }
 #menu p { margin: 0 0 .4rem; }
@@ -53,6 +57,19 @@ pre code { background: none; padding: 0; font-size: 1em; }
 .n.hecho { background: var(--acento); border-color: var(--acento); color: var(--sobre-acento); }
 
 main { padding: 1.5rem clamp(1rem, 4vw, 3rem) 4rem; }
+.secciones { display: flex; gap: .3rem; }
+.secciones a { padding: .5rem .7rem; border-radius: 8px; color: var(--texto); text-decoration: none; }
+.secciones a:hover { background: var(--panel); }
+.secciones a[aria-current] { background: var(--suave); font-weight: 600; }
+.secciones .solo-celular { display: none; }
+.inicio { max-width: 56rem; margin: clamp(1rem, 6vh, 4rem) auto 0; }
+.inicio h1 { font-size: clamp(1.9rem, 5vw, 3rem); }
+.puertas { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; }
+.puertas a { display: flex; flex-direction: column; height: 100%; padding: 1.4rem 1.5rem; border: 1px solid var(--borde); border-radius: 12px; background: var(--panel); color: var(--texto); text-decoration: none; }
+.puertas a:hover { border-color: var(--acento); }
+.puertas h2 { margin: 0 0 .4rem; color: var(--acento); }
+.puertas p { margin: 0 0 1rem; }
+.puertas small { margin-top: auto; color: var(--tenue); font-size: .9rem; }
 .lectura, .laboratorio, .portada, .datos, .ruta { max-width: 48rem; }
 .entrada { font-size: 1.12rem; color: var(--tenue); }
 .progreso { height: .6rem; border-radius: 1rem; background: var(--borde); overflow: hidden; }
@@ -153,10 +170,12 @@ summary { cursor: pointer; font-weight: 600; padding: .7rem 0; }
 @media (max-width: 70rem) { .ejercicio { grid-template-columns: minmax(0, 1fr); gap: 1rem; } }
 @media (max-width: 52rem) {
   #abrir-menu { display: grid; margin-left: -.5rem; }
+  .secciones a { display: none; }
+  .secciones .solo-celular { display: block; }
   .marco { grid-template-columns: minmax(0, 1fr); }
   #menu { display: none; position: fixed; inset: 3.5rem 0 0; height: auto; z-index: 15; border: 0; }
   .menu-abierto #menu { display: block; }
   .menu-abierto { overflow: hidden; }
   .editor, .consola-texto { font-size: 1rem; }
 }
-@media (max-width: 26rem) { .enlace-practica { display: none; } .marca span { display: none; } .barra { gap: .4rem; } }
+@media (max-width: 26rem) { .marca span { display: none; } .barra { gap: .4rem; } }

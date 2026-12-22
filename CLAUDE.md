@@ -7,6 +7,7 @@ Sitio estático en español para que principiantes estudien lógica de programac
 - `sitio/index.html`, `sitio/css/estilos.css`: página única y estilos (variables de color para los dos modos).
 - `sitio/contenido/indice.js`: orden de la ruta. `sitio/contenido/temas/<id>.js`: un archivo por tema, **solo datos**.
 - `sitio/contenido/proyectos.js`: proyectos guiados que siguen a un tema. `sitio/contenido/practica/codigo.js` y `logica.js`: práctica libre, que no cuenta en el avance de la ruta.
+- Secciones, cada una en su página: `#/` (inicio, solo las opciones), `#/ruta`, `#/programacion`, `#/logica` y `#/laboratorio`. El menú lateral de temas solo aparece dentro de la ruta.
 - `sitio/js/logica.js`: retos de lógica (responder, elegir, ordenar).
 - `sitio/js/app.js`: navegación y vistas. `editor.js`, `resaltar.js`: editor. `progreso.js`: localStorage.
 - `sitio/js/motor.js` (hilo principal) → `trabajador.js` (Web Worker con Pyodide) → `motor.py` (ejecuta el código).
