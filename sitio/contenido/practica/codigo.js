@@ -1,4 +1,5 @@
 // Práctica de código. "tema" es el último tema que se necesita para resolver el ejercicio.
+// "indicaciones" son los pasos en palabras, sin código. Están ocultas hasta que la persona las activa.
 const VACIO = '# Escribe tu programa aquí\n';
 
 export const gruposCodigo = [
@@ -8,6 +9,7 @@ export const gruposCodigo = [
       {
         id: 'codigo-temperatura', titulo: 'De Celsius a Fahrenheit', tema: 'operaciones', dificultad: 1,
         enunciado: '<p>Pide una temperatura en grados Celsius y muéstrala en Fahrenheit. Se multiplica por 9, se divide entre 5 y se suman 32.</p>',
+        indicaciones: ['Pide la temperatura y conviértela en número. Puede tener decimales.', 'Multiplícala por 9 y divide el resultado entre 5.', 'A eso súmale 32 y guárdalo en una variable.', 'Muestra la palabra Fahrenheit y el resultado.'],
         pistas: ['La temperatura puede tener decimales.', 'Escribe la fórmula en el mismo orden en que se describe.'],
         inicial: VACIO,
         solucion: 'celsius = float(input("Celsius: "))\nfahrenheit = celsius * 9 / 5 + 32\nprint("Fahrenheit:", fahrenheit)',
@@ -17,6 +19,7 @@ export const gruposCodigo = [
       {
         id: 'codigo-nota-ponderada', titulo: 'Nota con porcentajes', tema: 'operaciones', dificultad: 2,
         enunciado: '<p>El taller vale 20 %, el quiz 30 % y el proyecto 50 %. Pide las tres notas en ese orden y muestra la definitiva, redondeada a 2 decimales.</p>',
+        indicaciones: ['Pide las tres notas, cada una en su propia variable.', 'Calcula cuánto aporta el taller: el 20 % de esa nota.', 'Haz lo mismo con el quiz (30 %) y con el proyecto (50 %).', 'Suma los tres aportes. No hay que dividir entre 3.', 'Muestra el resultado con 2 decimales.'],
         pistas: ['Aquí no se suma y se divide entre 3: cada nota pesa distinto.', 'Un 20 % de la nota es <code>nota * 0.20</code>.'],
         inicial: VACIO,
         solucion: 'taller = float(input("Taller: "))\nquiz = float(input("Quiz: "))\nproyecto = float(input("Proyecto: "))\ndefinitiva = taller * 0.20 + quiz * 0.30 + proyecto * 0.50\nprint("Definitiva:", round(definitiva, 2))',
@@ -26,6 +29,7 @@ export const gruposCodigo = [
       {
         id: 'codigo-billetes', titulo: 'Billetes del cajero', tema: 'operaciones', dificultad: 3,
         enunciado: '<p>Un cajero entrega billetes de 50000, 20000 y 10000, usando primero los más grandes. Pide un valor múltiplo de 10000 y muestra cuántos billetes de cada uno entrega.</p>',
+        indicaciones: ['Pide el valor como número entero.', 'Averigua cuántas veces cabe 50000 en ese valor. Esos son los billetes de 50000.', 'Guarda lo que sobró después de entregar esos billetes.', 'Con lo que sobró, repite la idea para los de 20000 y luego para los de 10000.', 'Muestra las tres cantidades, cada una en su línea.'],
         pistas: ['Es el reparto de dulces: cuántas veces cabe y cuánto sobra.', 'Lo que sobra después de los de 50000 se reparte en los de 20000.'],
         inicial: VACIO,
         solucion: 'valor = int(input("Valor: "))\nde_50 = valor // 50000\nresto = valor % 50000\nde_20 = resto // 20000\nresto = resto % 20000\nde_10 = resto // 10000\nprint("De 50000:", de_50)\nprint("De 20000:", de_20)\nprint("De 10000:", de_10)',
@@ -40,6 +44,7 @@ export const gruposCodigo = [
       {
         id: 'codigo-saludo', titulo: 'Saludo según la hora', tema: 'condicionales', dificultad: 1,
         enunciado: '<p>Pide la hora (de 0 a 23). Muestra <code>Buenos días</code> antes de las 12, <code>Buenas tardes</code> antes de las 19 y <code>Buenas noches</code> desde las 19.</p>',
+        indicaciones: ['Pide la hora como número entero.', 'Pregunta primero si es antes de las 12. Si es así, saluda con buenos días.', 'Si no, pregunta si es antes de las 19. Si es así, buenas tardes.', 'Para todo lo demás, buenas noches.'],
         pistas: ['Son tres caminos.', 'Ve de la hora más temprana a la más tarde.'],
         inicial: VACIO,
         solucion: 'hora = int(input("Hora: "))\nif hora < 12:\n    print("Buenos días")\nelif hora < 19:\n    print("Buenas tardes")\nelse:\n    print("Buenas noches")',
@@ -49,6 +54,7 @@ export const gruposCodigo = [
       {
         id: 'codigo-mayorista', titulo: 'Descuento por cantidad', tema: 'condicionales', dificultad: 2,
         enunciado: '<p>Pide las unidades y el precio de cada una. Desde 12 unidades hay 20 % de descuento y desde 6 hay 10 %. Muestra el total a pagar.</p>',
+        indicaciones: ['Pide las unidades y luego el precio de cada una.', 'Calcula el total sin descuento.', 'Pregunta si son 12 unidades o más. Si es así, quítale el 20 % al total.', 'Si no, pregunta si son 6 o más. Si es así, quítale el 10 %.', 'Muestra el total.'],
         pistas: ['Calcula primero el valor sin descuento.', 'Revisa antes la cantidad más grande.'],
         inicial: VACIO,
         solucion: 'unidades = int(input("Unidades: "))\nprecio = int(input("Precio: "))\ntotal = unidades * precio\nif unidades >= 12:\n    total = total - total * 20 / 100\nelif unidades >= 6:\n    total = total - total * 10 / 100\nprint("Total:", total)',
@@ -58,6 +64,7 @@ export const gruposCodigo = [
       {
         id: 'codigo-triangulo', titulo: 'Tipo de triángulo', tema: 'condicionales-anidados', dificultad: 3,
         enunciado: '<p>Pide tres lados. Si algún lado es mayor o igual que la suma de los otros dos, muestra <code>No es un triángulo</code>. Si no, muestra <code>Equilátero</code> (tres lados iguales), <code>Isósceles</code> (dos iguales) o <code>Escaleno</code> (todos distintos).</p>',
+        indicaciones: ['Pide los tres lados y guárdalos en tres variables.', 'Pregunta primero si algún lado es mayor o igual que la suma de los otros dos. Si pasa, no es un triángulo.', 'Si sí es un triángulo, pregunta si los tres lados son iguales.', 'Si no lo son, pregunta si hay dos iguales. Revisa las tres parejas.', 'Si nada de eso se cumplió, es escaleno.'],
         pistas: ['Descarta primero lo que no es un triángulo. Son tres comparaciones.', 'Con tres lados hay tres parejas posibles que podrían ser iguales.'],
         inicial: VACIO,
         solucion: 'a = float(input("Lado 1: "))\nb = float(input("Lado 2: "))\nc = float(input("Lado 3: "))\nif a >= b + c or b >= a + c or c >= a + b:\n    print("No es un triángulo")\nelif a == b and b == c:\n    print("Equilátero")\nelif a == b or b == c or a == c:\n    print("Isósceles")\nelse:\n    print("Escaleno")',
@@ -67,6 +74,7 @@ export const gruposCodigo = [
       {
         id: 'codigo-piedra-papel', titulo: 'Piedra, papel o tijera', tema: 'condicionales-anidados', dificultad: 3,
         enunciado: '<p>Pide la jugada de dos personas (<code>piedra</code>, <code>papel</code> o <code>tijera</code>). Muestra <code>Gana el jugador 1</code>, <code>Gana el jugador 2</code> o <code>Empate</code>.</p>',
+        indicaciones: ['Pide las dos jugadas y guárdalas.', 'Pregunta si las dos son iguales. Si es así, es empate.', 'Escribe en un papel las tres formas en que gana el jugador 1.', 'Pregunta si pasó alguna de esas tres. Con una basta.', 'Si no fue empate ni ganó el jugador 1, ganó el 2.'],
         pistas: ['El empate es el caso más fácil: empieza por ahí.', '¿De cuántas formas puede ganar el jugador 1? Si no empatan y él no gana, ¿qué queda?'],
         inicial: VACIO,
         solucion: 'j1 = input("Jugador 1: ")\nj2 = input("Jugador 2: ")\nif j1 == j2:\n    print("Empate")\nelif (j1 == "piedra" and j2 == "tijera") or (j1 == "papel" and j2 == "piedra") or (j1 == "tijera" and j2 == "papel"):\n    print("Gana el jugador 1")\nelse:\n    print("Gana el jugador 2")',
@@ -81,6 +89,7 @@ export const gruposCodigo = [
       {
         id: 'codigo-signos', titulo: 'Contar por signo', tema: 'acumuladores', dificultad: 2,
         enunciado: '<p>Pide una cantidad y luego esa cantidad de números. Muestra cuántos son positivos, cuántos negativos y cuántos cero.</p>',
+        indicaciones: ['Pide cuántos números van a escribir.', 'Crea tres contadores en 0, antes de empezar a repetir.', 'Repite esa cantidad de veces: pide un número y mira si es mayor, menor o igual a 0.', 'Según lo que sea, súmale 1 al contador que corresponde.', 'Cuando termine de repetir, muestra los tres contadores.'],
         pistas: ['Son tres contadores.', 'Cada número aumenta exactamente uno de ellos.'],
         inicial: VACIO,
         solucion: 'cantidad = int(input("Cantidad: "))\npositivos = 0\nnegativos = 0\nceros = 0\nfor i in range(cantidad):\n    n = int(input("Número: "))\n    if n > 0:\n        positivos += 1\n    elif n < 0:\n        negativos += 1\n    else:\n        ceros += 1\nprint("Positivos:", positivos)\nprint("Negativos:", negativos)\nprint("Ceros:", ceros)',
@@ -90,6 +99,7 @@ export const gruposCodigo = [
       {
         id: 'codigo-fibonacci', titulo: 'Serie de Fibonacci', tema: 'acumuladores', dificultad: 3,
         enunciado: '<p>La serie empieza con 0 y 1, y cada número siguiente es la suma de los dos anteriores: 0, 1, 1, 2, 3, 5… Pide N y muestra los primeros N números, uno por línea.</p>',
+        indicaciones: ['Pide cuántos números hay que mostrar.', 'Crea dos variables: una para el número actual, que empieza en 0, y otra para el siguiente, que empieza en 1.', 'Repite N veces. En cada vuelta, muestra el número actual.', 'Suma los dos y guarda el resultado en una tercera variable.', 'Corre los valores: el siguiente pasa a ser el actual, y la suma pasa a ser el siguiente.'],
         pistas: ['Solo necesitas recordar dos números: el actual y el siguiente.', 'Al avanzar, cuidado con perder un valor: recuerda el ejercicio de los vasos.'],
         inicial: VACIO,
         solucion: 'n = int(input("N: "))\nactual = 0\nsiguiente = 1\nfor i in range(n):\n    print(actual)\n    nuevo = actual + siguiente\n    actual = siguiente\n    siguiente = nuevo',
@@ -99,6 +109,7 @@ export const gruposCodigo = [
       {
         id: 'codigo-invertir', titulo: 'Invertir un número', tema: 'acumuladores', dificultad: 3,
         enunciado: '<p>Pide un entero positivo y muestra el número formado por sus cifras al revés. Hazlo con operaciones, sin convertirlo en texto. Si termina en cero, ese cero desaparece.</p>',
+        indicaciones: ['Pide el número. Crea otra variable en 0, donde vas a armar el número al revés.', 'Repite mientras al número le queden cifras, es decir, mientras sea mayor que 0.', 'En cada vuelta, saca la última cifra.', 'Multiplica por 10 lo que llevas armado y súmale esa cifra.', 'Quítale la última cifra al número original y sigue.', 'Al final, muestra lo que armaste.'],
         pistas: ['Ya sabes sacar las cifras de la última a la primera.', 'Si llevas 43 y llega un 2, ¿qué operación convierte 43 en 432?'],
         inicial: VACIO,
         solucion: 'n = int(input("Número: "))\ninvertido = 0\nwhile n > 0:\n    invertido = invertido * 10 + n % 10\n    n = n // 10\nprint("Invertido:", invertido)',
@@ -109,6 +120,7 @@ export const gruposCodigo = [
       {
         id: 'codigo-perfecto', titulo: 'Número perfecto', tema: 'acumuladores', dificultad: 3,
         enunciado: '<p>Un número es perfecto si la suma de sus divisores, sin contarse a sí mismo, da el mismo número. El 6 lo es: 1 + 2 + 3 = 6. Pide un número y muestra <code>Es perfecto</code> o <code>No es perfecto</code>.</p>',
+        indicaciones: ['Pide el número y crea una suma en 0.', 'Recorre los números desde 1 hasta uno antes del que te dieron.', 'Si alguno lo divide sin que sobre nada, agrégalo a la suma.', 'Cuando termine de recorrer, pregunta si la suma es igual al número.', 'Muestra el mensaje que corresponde.'],
         pistas: ['Encontrar divisores ya lo hiciste. Ahora, en vez de mostrarlos, ¿qué haces con ellos?', 'El ciclo debe terminar antes de llegar al propio número.'],
         inicial: VACIO,
         solucion: 'n = int(input("Número: "))\nsuma = 0\nfor i in range(1, n):\n    if n % i == 0:\n        suma += i\nif suma == n:\n    print("Es perfecto")\nelse:\n    print("No es perfecto")',
@@ -118,6 +130,7 @@ export const gruposCodigo = [
       {
         id: 'codigo-collatz', titulo: 'El camino hasta 1', tema: 'acumuladores', dificultad: 4,
         enunciado: '<p>Toma un número. Si es par, divídelo entre 2; si es impar, multiplícalo por 3 y súmale 1. Repite hasta llegar a 1. Pide el número y muestra cuántos pasos hicieron falta.</p>',
+        indicaciones: ['Pide el número y crea un contador de pasos en 0.', 'Repite mientras el número sea diferente de 1.', 'En cada vuelta, pregunta si es par. Si es par, divídelo entre 2.', 'Si no es par, multiplícalo por 3 y súmale 1.', 'Súmale 1 al contador en cada vuelta.', 'Al final, muestra cuántos pasos fueron.'],
         pistas: ['No sabes cuántas vueltas dará: ¿qué ciclo conviene?', 'Usa <code>//</code> para que el número siga siendo entero.'],
         inicial: VACIO,
         solucion: 'n = int(input("Número: "))\npasos = 0\nwhile n != 1:\n    if n % 2 == 0:\n        n = n // 2\n    else:\n        n = n * 3 + 1\n    pasos += 1\nprint("Pasos:", pasos)',
@@ -127,6 +140,7 @@ export const gruposCodigo = [
       {
         id: 'codigo-mcd', titulo: 'Máximo común divisor', tema: 'break-banderas', dificultad: 4,
         enunciado: '<p>Pide dos enteros positivos y muestra el número más grande que divide exactamente a los dos.</p>',
+        indicaciones: ['Pide los dos números.', 'Averigua cuál es el más pequeño: la respuesta no puede ser mayor que él.', 'Recorre hacia atrás, desde ese número hasta el 1.', 'Pregunta si el número de esa vuelta divide a los dos sin que sobre nada.', 'El primero que encuentres es la respuesta. Muéstralo y deja de buscar.'],
         pistas: ['El resultado nunca es mayor que el más pequeño de los dos.', 'Si pruebas de mayor a menor, ¿qué puedes hacer al encontrar el primero?'],
         inicial: VACIO,
         solucion: 'a = int(input("Primer número: "))\nb = int(input("Segundo número: "))\nif a < b:\n    menor = a\nelse:\n    menor = b\nfor i in range(menor, 0, -1):\n    if a % i == 0 and b % i == 0:\n        print("MCD:", i)\n        break',
@@ -136,6 +150,7 @@ export const gruposCodigo = [
       {
         id: 'codigo-tablero', titulo: 'Tablero de ajedrez', tema: 'ciclos-anidados', dificultad: 4,
         enunciado: '<p>Pide N y dibuja un tablero de N por N que alterne <code>B</code> y <code>N</code>, separadas por espacios. La esquina superior izquierda es <code>B</code>.</p>',
+        indicaciones: ['Pide el tamaño del tablero.', 'Haz un ciclo para las filas y, adentro, otro para las columnas.', 'En cada casilla, suma el número de la fila y el de la columna.', 'Si la suma es par, escribe B. Si no, escribe N. Hazlo sin bajar de línea.', 'Cuando termine cada fila, baja de línea.'],
         pistas: ['Numera las filas y las columnas en un papel. ¿Qué tienen en común las casillas B?', 'Suma la fila y la columna de cada casilla y mira si es par.'],
         inicial: VACIO,
         solucion: 'n = int(input("N: "))\nfor fila in range(n):\n    for columna in range(n):\n        if (fila + columna) % 2 == 0:\n            print("B", end=" ")\n        else:\n            print("N", end=" ")\n    print()',
@@ -150,6 +165,7 @@ export const gruposCodigo = [
       {
         id: 'codigo-letras', titulo: 'Contar letras', tema: 'diccionarios', dificultad: 3,
         enunciado: '<p>Pide una palabra y muestra cuántas veces aparece cada letra, en el orden en que aparecen. Un texto se recorre igual que una lista: <code>for letra in palabra</code>.</p>',
+        indicaciones: ['Pide la palabra y crea un diccionario vacío.', 'Recorre la palabra letra por letra.', 'Para cada letra, busca cuántas llevas (0 si es la primera vez), súmale 1 y guárdalo.', 'Al final, recorre el diccionario y muestra cada letra con su cantidad.'],
         pistas: ['Es el mismo problema de contar votos.', 'Cada letra es una clave con su propio contador.'],
         inicial: VACIO,
         solucion: 'palabra = input("Palabra: ")\nveces = {}\nfor letra in palabra:\n    veces[letra] = veces.get(letra, 0) + 1\nfor letra, cantidad in veces.items():\n    print(f"{letra}: {cantidad}")',
@@ -159,6 +175,7 @@ export const gruposCodigo = [
       {
         id: 'codigo-palindromo', titulo: 'Palíndromo', tema: 'funciones', dificultad: 3,
         enunciado: '<p>Un palíndromo se lee igual al derecho y al revés, como <code>reconocer</code>. Crea <code>es_palindromo(palabra)</code>, que devuelva True o False. Pide una palabra y muestra <code>Es palíndromo</code> o <code>No es palíndromo</code>. Las letras de un texto se obtienen por posición, como en una lista.</p>',
+        indicaciones: ['Crea la función, que recibe una palabra.', 'Adentro, recorre las posiciones de la palabra.', 'Compara cada letra con la que está a la misma distancia del final.', 'Si encuentras una pareja diferente, ya puedes entregar False.', 'Si terminaste de recorrer y todas coincidieron, entrega True.', 'Afuera de la función, pide la palabra, llama a la función y muestra el mensaje.'],
         pistas: ['Compara la primera letra con la última, la segunda con la penúltima…', 'La pareja de la posición <code>i</code> es <code>len(palabra) - 1 - i</code>.'],
         inicial: VACIO,
         solucion: 'def es_palindromo(palabra):\n    for i in range(len(palabra)):\n        if palabra[i] != palabra[len(palabra) - 1 - i]:\n            return False\n    return True\n\n\nif es_palindromo(input("Palabra: ")):\n    print("Es palíndromo")\nelse:\n    print("No es palíndromo")',
@@ -169,6 +186,7 @@ export const gruposCodigo = [
       {
         id: 'codigo-ordenar', titulo: 'Ordenar una lista', tema: 'listas', dificultad: 5,
         enunciado: '<p>Pide una cantidad y luego esa cantidad de números. Muéstralos de menor a mayor, uno por línea, sin usar <code>sort()</code> ni <code>sorted()</code>. Para cambiar un puesto de la lista: <code>numeros[0] = 5</code>.</p>',
+        indicaciones: ['Pide la cantidad y guarda todos los números en una lista.', 'Compara el primero con el segundo. Si están al revés, cámbialos de puesto usando una variable temporal.', 'Haz lo mismo con el segundo y el tercero, y así hasta el final de la lista.', 'Con una sola pasada no basta: repite todo el recorrido tantas veces como números haya.', 'Muestra los números uno por uno.'],
         pistas: ['¿Cómo ordenas cartas en la mano? Descríbelo paso a paso antes de programar.', 'Una forma: busca el menor, ponlo de primero y repite con los que quedan.', 'Otra: compara vecinos e intercámbialos si están al revés, varias veces.'],
         inicial: VACIO,
         solucion: 'cantidad = int(input("Cantidad: "))\nnumeros = []\nfor i in range(cantidad):\n    numeros.append(int(input("Número: ")))\n\nfor vuelta in range(cantidad):\n    for i in range(cantidad - 1):\n        if numeros[i] > numeros[i + 1]:\n            temporal = numeros[i]\n            numeros[i] = numeros[i + 1]\n            numeros[i + 1] = temporal\n\nfor n in numeros:\n    print(n)',

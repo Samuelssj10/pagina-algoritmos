@@ -92,6 +92,7 @@ for (const g of gruposCodigo) {
   for (const e of g.ejercicios) {
     revisarEjercicio(e, 'código');
     if (!existeTema(e.tema)) falla(e.id, 'tema no existe');
+    if (!(e.indicaciones?.length >= 3)) falla(e.id, 'necesita al menos 3 indicaciones');
     if (!(e.pistas?.length >= 2)) falla(e.id, 'necesita al menos 2 pistas');
   }
 }

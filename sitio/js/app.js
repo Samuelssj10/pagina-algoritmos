@@ -499,6 +499,7 @@ function vistaEjercicio(e) {
   const guardado = progreso.ejercicio(e.id);
   const esProyecto = e.clase === 'proyecto';
   const intentosParaVer = esProyecto ? 3 : 1;
+  const conInterruptor = e.clase === 'codigo'; // las ayudas empiezan ocultas
   const primero = e.casos[0];
   main.innerHTML = `
     <article class="ejercicio">
@@ -507,19 +508,23 @@ function vistaEjercicio(e) {
         <p class="tenue">${e.lugar} · ${NIVELES[e.dificultad]}</p>
         <h1>${e.titulo} <span id="marca-resuelto" class="etiqueta ok" ${guardado.resuelto ? '' : 'hidden'}>Resuelto</span></h1>
         ${e.enunciado}
-        ${e.clase === 'codigo' ? `<p class="tenue">Usa lo visto hasta <a href="#/tema/${e.tema.id}">${e.tema.titulo}</a>.</p>` : ''}
         <h2>Ejemplo</h2>
         <div class="comparacion">
           <div><h3>Si la persona escribe</h3><pre class="codigo">${datosDeEntrada(primero.entradas)}</pre></div>
           <div><h3>Tu programa muestra</h3><pre class="codigo">${escapar(primero.salida)}</pre></div>
         </div>
-        ${primero.entradas.length ? '<p class="tenue">Necesitas un <code>input()</code> por cada dato, en ese orden. La pregunta que pongas adentro puede ser la que tú quieras.</p>' : ''}
+        ${primero.entradas.length && !conInterruptor ? '<p class="tenue">Necesitas un <code>input()</code> por cada dato, en ese orden. La pregunta que pongas adentro puede ser la que tú quieras.</p>' : ''}
+        ${conInterruptor ? `<label class="interruptor"><input type="checkbox" role="switch" id="ver-indicaciones" aria-controls="indicaciones" ${guardado.indicaciones ? 'checked' : ''}>
+          <span><b>Mostrar indicaciones</b>Actívalas si te sientes perdido. Primero inténtalo por tu cuenta.</span></label>` : ''}
+        <div id="indicaciones">
+        ${conInterruptor ? `<h2>Paso a paso</h2><ol class="paso-a-paso">${e.indicaciones.map((x) => `<li>${x}</li>`).join('')}</ol>
+          <p class="tenue">Usa lo visto hasta <a href="#/tema/${e.tema.id}">${e.tema.titulo}</a>. Necesitas un <code>input()</code> por cada dato, en el orden del ejemplo.</p>` : ''}
         ${esProyecto
           ? `<h2>Tu guía</h2><p class="tenue">Avanza paso a paso y marca lo que vayas logrando. Las preguntas te orientan; el programa lo decides tú.</p>
         <ol class="guia">${e.pasos.map((p, i) => `<li><label><input type="checkbox" data-paso="${i}" ${guardado.pasos?.includes(i) ? 'checked' : ''}><span><b>${p.titulo}</b>${p.guia}</span></label></li>`).join('')}</ol>`
           : '<h2>Pistas</h2><ol id="pistas"></ol><button class="boton chico" id="pista"></button>'}
-        <h2>Solución</h2>
-        <div id="solucion"></div>
+        </div>
+        <div id="zona-solucion"><h2>Solución</h2><div id="solucion"></div></div>
       </div>
       <div class="practica"><div id="taller"></div><div id="resultados" aria-live="polite"></div>
         <div class="fila final" id="siguiente"></div></div>
@@ -529,6 +534,20 @@ function vistaEjercicio(e) {
   $$('[data-paso]').forEach((c) => {
     c.onchange = () => progreso.actualizarEjercicio(e.id, { pasos: $$('[data-paso]:checked').map((x) => Number(x.dataset.paso)) });
   });
+
+  /* Interruptor de indicaciones: se recuerda en cada ejercicio */
+  const aplicarInterruptor = () => {
+    if (!conInterruptor) return;
+    const activas = $('#ver-indicaciones').checked;
+    $('#indicaciones').hidden = !activas;
+    $('#zona-solucion').hidden = !activas && !resuelto(e); // al resolverlo siempre se puede comparar
+  };
+  if (conInterruptor) {
+    $('#ver-indicaciones').onchange = ({ target }) => {
+      progreso.actualizarEjercicio(e.id, { indicaciones: target.checked });
+      aplicarInterruptor();
+    };
+  }
 
   /* Pistas progresivas */
   const pintarPistas = () => {
@@ -553,6 +572,7 @@ function vistaEjercicio(e) {
     $('#solucion').innerHTML = p.intentos >= intentosParaVer || p.resuelto
       ? `<details ${abierta ? 'open' : ''}><summary>${esProyecto ? 'Ver una solución posible' : 'Ver una solución explicada'}</summary>${bloqueCodigo(e.solucion)}<p>${e.explicacion}</p></details>`
       : `<p class="tenue">${esProyecto ? 'Aparece cuando lo resuelvas, o después de intentarlo tres veces.' : 'Aparece después de tu primer intento. Inténtalo aunque no estés seguro.'}</p>`;
+    aplicarInterruptor();
   };
   pintarSolucion();
 
@@ -594,7 +614,7 @@ function vistaEjercicio(e) {
           ${fallo?.r.estado === 'ok' && !fallo.bien ? `<p>${diagnosticar(fallo.salida, fallo.caso.salida)}</p>` : ''}
           ${fallo && fallo.r.estado !== 'ok' ? '<p>Tu programa se detuvo antes de terminar. Mira arriba qué pasó.</p>' : ''}
           ${pendientes.map((m) => `<p>${m}</p>`).join('')}
-          ${!bien && !antes.resuelto && antes.intentos >= 2 ? '<p>¿Llevas rato con este? Es normal. Mira una pista o la solución, entiéndela y vuelve a escribirla con tus palabras. Eso también es aprender.</p>' : ''}
+          ${!bien && !antes.resuelto && antes.intentos >= 2 ? `<p>¿Llevas rato con este? Es normal. ${conInterruptor && !$('#ver-indicaciones').checked ? 'Activa las indicaciones y mira' : 'Mira'} una pista o la solución, entiéndela y vuelve a escribirla con tus palabras. Eso también es aprender.</p>` : ''}
         </div>
         ${fallo ? `<div class="caso"><p><b>Probamos tu programa con estos datos:</b></p>
           <div class="comparacion tres">

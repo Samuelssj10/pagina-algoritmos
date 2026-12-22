@@ -175,6 +175,18 @@ details[open] { padding-bottom: .5rem; }
 /* ---------- Ejercicio, editor y consola ---------- */
 .ejercicio { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2.75rem; align-items: start; }
 .enunciado h2 { font-size: 1.08rem; margin-top: 1.8em; }
+.interruptor { display: flex; gap: 1rem; align-items: center; margin: 1.75rem 0 0; padding: 1rem 1.15rem; border-radius: var(--radio); background: var(--superficie); box-shadow: var(--sombra); cursor: pointer; }
+.interruptor b { display: block; font-weight: 600; }
+.interruptor span { color: var(--tenue); font-size: .94rem; line-height: 1.5; }
+.interruptor b { color: var(--texto); font-size: 1rem; }
+.interruptor input { appearance: none; flex: none; position: relative; width: 3rem; height: 1.75rem; margin: 0; border-radius: 2rem; background: color-mix(in srgb, var(--tenue) 85%, transparent); cursor: pointer; transition: background-color .25s; }
+.interruptor input::after { content: ""; position: absolute; top: .22rem; left: .22rem; width: 1.31rem; height: 1.31rem; border-radius: 50%; background: var(--superficie); transition: transform .25s; }
+.interruptor input:checked { background: var(--acento); }
+.interruptor input:checked::after { transform: translateX(1.25rem); }
+.interruptor input:focus-visible { border-radius: 2rem; }
+#indicaciones { animation: entrar .3s ease-out; }
+.paso-a-paso { padding-left: 1.4rem; }
+.paso-a-paso li { margin: .55rem 0; }
 .guia { padding-left: 1.4rem; }
 .guia li { margin: .9rem 0; }
 .guia label { display: flex; gap: .8rem; align-items: start; cursor: pointer; }

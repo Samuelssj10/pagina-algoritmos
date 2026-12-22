@@ -74,7 +74,7 @@ Lo leen personas que nunca han programado. Si dudas, elige la versión más senc
 ## Proyectos y práctica
 
 - **Proyecto** (`proyectos.js`): como un ejercicio, pero con `despuesDe: '<id de tema>'` y `pasos: [{ titulo, guia }]` (mínimo 4) en lugar de `pistas`. Máximo uno por tema. La `guia` orienta con preguntas: **no nombra la instrucción ni da el código**. La solución se habilita al resolverlo o tras 3 intentos.
-- **Práctica de código** (`practica/codigo.js`): un ejercicio normal con `tema: '<id>'`, el último tema que se necesita para resolverlo. Va en un grupo.
+- **Práctica de código** (`practica/codigo.js`): un ejercicio normal con `tema: '<id>'`, el último tema que se necesita para resolverlo. Va en un grupo. Lleva además `indicaciones: ['…']` (mínimo 3): los pasos en palabras, sin código. Las indicaciones, las pistas y la solución están ocultas hasta que la persona enciende "Mostrar indicaciones"; la elección se guarda por ejercicio.
 - **Reto de lógica** (`practica/logica.js`): `tipo` es `respuesta`, `opcion` u `ordenar`; el formato está al inicio del archivo. Si un reto `respuesta` tiene `codigo`, el verificador lo ejecuta y compara.
 
 ## Cómo funciona input()
