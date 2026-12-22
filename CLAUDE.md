@@ -1,0 +1,60 @@
+# Algoritmos paso a paso
+
+Sitio estático en español para que principiantes estudien lógica de programación con Python. HTML, CSS y JavaScript sin frameworks ni compilación. Netlify publica la carpeta `sitio/` con cada push a `main`.
+
+## Estructura
+
+- `sitio/index.html`, `sitio/css/estilos.css`: página única y estilos (variables de color para los dos modos).
+- `sitio/contenido/indice.js`: orden de la ruta. `sitio/contenido/temas/<id>.js`: un archivo por tema, **solo datos**.
+- `sitio/js/app.js`: navegación y vistas. `editor.js`, `resaltar.js`: editor. `progreso.js`: localStorage.
+- `sitio/js/motor.js` (hilo principal) → `trabajador.js` (Web Worker con Pyodide) → `motor.py` (ejecuta el código).
+- `sitio/js/comparar.js`: juzga las respuestas. `explicar.js`: traduce los errores de Python.
+- `herramientas/verificar.mjs`: revisa el contenido y ejecuta cada solución. `detectar.mjs`: compara los códigos de clase con `registro.json`. `privacidad.mjs`: busca datos personales.
+
+## Comandos
+
+- `npm run verificar`: obligatorio después de tocar contenido, `motor.py` o `comparar.js`.
+- `npm run detectar`: códigos de clase nuevos o modificados.
+- `npm run privacidad`: obligatorio antes de cada push.
+- `npm run servir`: abre el sitio en http://localhost:8123.
+
+No hay dependencias que instalar. Se necesitan Node 20 o superior y Python 3.
+
+## Reglas
+
+1. **Los códigos de clase son de solo lectura.** Están en `../Semestre 1/Algoritmos` (o en `ALGORITMOS_DIR`). No se modifican ni se copian tal cual: se usan sus conceptos.
+2. **El repositorio es público.** Sin nombres, documentos, correos, rutas personales ni credenciales. `registro.json` solo guarda rutas relativas.
+3. **Los identificadores no cambian nunca.** El progreso de los estudiantes se guarda por `id` de tema y de ejercicio. Se pueden cambiar textos y orden, pero no renombrar ni reutilizar un `id`.
+4. **Agregar un tema no toca la lógica**: archivo nuevo en `temas/` y su línea en `indice.js`. Los temas de clase van antes que los avanzados.
+5. Un ejercicio solo usa conceptos de su tema o de los anteriores.
+
+## Formato de un tema
+
+```js
+export default {
+  id: 'ciclo-for',            // igual al nombre del archivo; minúsculas y guiones
+  titulo: '…', resumen: '…',
+  avanzado: true,             // solo si todavía no se ha visto en clase
+  teoria: [{ titulo, html, ejemplo: { codigo, entradas: ['5'] }, despues }],  // ejemplo y despues son opcionales
+  errores: [{ titulo, explicacion, mal, bien }],
+  ejercicios: [{
+    id: 'for-tabla',          // único en todo el sitio
+    titulo, dificultad,       // 1 a 5, sin bajar dentro del tema
+    enunciado,                // HTML
+    pistas: ['…', '…'],       // de menos a más reveladoras (HTML)
+    inicial, solucion, explicacion,
+    requiere: [{ patron: '\\bfor\\b', mensaje: '…', prohibido: true }],  // opcional; expresión regular sobre el código sin textos ni comentarios
+    casos: [{ entradas: ['7'], salida: '…' }],  // el primero se muestra como ejemplo
+  }],
+};
+```
+
+- Mínimos: 2 secciones de teoría, 2 errores comunes, 5 ejercicios, 2 pistas y, si pide datos, 2 casos (incluye los límites).
+- La salida esperada se escribe a mano, no se copia de lo que imprime la solución: así la prueba detecta errores.
+- Los mensajes de `input()` no cuentan como salida. Se ignoran mayúsculas, espacios repetidos y líneas vacías, y `20` equivale a `20.0`.
+- Dentro de una plantilla con comillas invertidas, `${` y `\` necesitan escape.
+- Tono: frases cortas, analogías cotidianas, trato de "tú". Explica cada término nuevo.
+
+## Cómo funciona input()
+
+Pyodide no puede pausar un programa en todos los navegadores. Cuando falta un dato, `motor.py` detiene el programa, la página lo pide y vuelve a ejecutar **desde el inicio** con todos los datos escritos. La semilla de `random` se conserva entre esas repeticiones. Un bucle infinito se corta a los 5 segundos (`LIMITE_MS`) terminando el Worker.

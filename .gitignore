@@ -1,0 +1,18 @@
+# Datos locales y privados
+*.local
+*.local.*
+.env
+.env.*
+.claude/settings.local.json
+
+# Python, Node y sistema
+__pycache__/
+*.pyc
+node_modules/
+venv/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Netlify
+.netlify/

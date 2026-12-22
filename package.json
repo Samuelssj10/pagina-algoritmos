@@ -1,0 +1,13 @@
+{
+  "name": "pagina-algoritmos",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Página para estudiar y practicar lógica de programación con Python",
+  "scripts": {
+    "verificar": "node herramientas/verificar.mjs",
+    "detectar": "node herramientas/detectar.mjs",
+    "privacidad": "node herramientas/privacidad.mjs",
+    "servir": "python -m http.server 8123 -d sitio"
+  }
+}

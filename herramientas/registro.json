@@ -1,0 +1,302 @@
+{
+  "version": 1,
+  "archivos": {
+    "AdmisionYBecaUniversitaria.psc": {
+      "sha256": "54303aa688468eaa1707a60cdf3f1feca0037b78260d0bb3626891ca99017895",
+      "temas": [
+        "condicionales-anidados",
+        "primeros-pasos"
+      ]
+    },
+    "Códigos/Códigos en clase/algoritmo1.py": {
+      "sha256": "3a65ae5e93521d7ed877eb5c57cf47427e65b38b667daea43906aabe312c63fa",
+      "temas": [
+        "entrada-datos",
+        "condicionales"
+      ]
+    },
+    "Códigos/Códigos en clase/Algoritmos Python/Ejercicio_1.py": {
+      "sha256": "1e512468af26b2cc79572fbfc9dd8907c33c91cf181b5c144f626097850c2e47",
+      "temas": [
+        "operaciones"
+      ]
+    },
+    "Códigos/Códigos en clase/Algoritmos Python/Ejercicio_10.py": {
+      "sha256": "3c565f7d89e826ccec2eb4d5481aaa9137510d6cae886e43aeb5086ef597bf10",
+      "temas": [
+        "expresiones-logicas"
+      ]
+    },
+    "Códigos/Códigos en clase/Algoritmos Python/Ejercicio_11.py": {
+      "sha256": "fd59cdadbf8f80d367683175a7362064faec97ed70530232dcb9b738cbae411a",
+      "temas": [
+        "condicionales"
+      ]
+    },
+    "Códigos/Códigos en clase/Algoritmos Python/Ejercicio_12.py": {
+      "sha256": "5917cf80cbe1509911764d745c973462eee4d3358a9202f7a5725675610e3f52",
+      "temas": [
+        "condicionales"
+      ]
+    },
+    "Códigos/Códigos en clase/Algoritmos Python/Ejercicio_13.py": {
+      "sha256": "61a2b47223bf117dbe2561c9f3e7b1279a17ebf57329bf2aed6ec24857c4d14c",
+      "temas": [
+        "condicionales"
+      ]
+    },
+    "Códigos/Códigos en clase/Algoritmos Python/Ejercicio_14.py": {
+      "sha256": "d96f3cd2d8b22e09981c345d862ee8287e3fb40d36304fba842b12f29b102533",
+      "temas": [
+        "condicionales-anidados",
+        "funciones"
+      ]
+    },
+    "Códigos/Códigos en clase/Algoritmos Python/Ejercicio_15.py": {
+      "sha256": "63eafc0998eed4399709f5e705e94e9e8b132517f8dac26ffa65876e8a56e502",
+      "temas": [
+        "ciclo-while"
+      ]
+    },
+    "Códigos/Códigos en clase/Algoritmos Python/Ejercicio_16.py": {
+      "sha256": "76470c1f10aabc19eb7b90f3f30dbb269fdc12a7b103f503a400184056eea425",
+      "temas": [
+        "break-banderas"
+      ]
+    },
+    "Códigos/Códigos en clase/Algoritmos Python/Ejercicio_17.py": {
+      "sha256": "61812035a9a3db921d51c4b1d8124166e1add30bfd106f166073f09a6b33b216",
+      "temas": [
+        "ciclo-while"
+      ]
+    },
+    "Códigos/Códigos en clase/Algoritmos Python/Ejercicio_18.py": {
+      "sha256": "9803c6703fd591eb53f5db2ff34efe321336988b768d5f1c66b5e9ea1de581d5",
+      "temas": [
+        "ciclo-for"
+      ]
+    },
+    "Códigos/Códigos en clase/Algoritmos Python/Ejercicio_19.py": {
+      "sha256": "45a83e3942b803d01f9ee75ff912b775d4f3eaf56f62c92c269ab5c6d759aeff",
+      "temas": [
+        "acumuladores"
+      ]
+    },
+    "Códigos/Códigos en clase/Algoritmos Python/Ejercicio_2.py": {
+      "sha256": "ac5d2d21018b2428356332237ba11b30934c2bff6af23afcec8a547e929e2b5d",
+      "temas": [
+        "operaciones"
+      ]
+    },
+    "Códigos/Códigos en clase/Algoritmos Python/Ejercicio_20.py": {
+      "sha256": "d65375997adc5e981d619aa79d2d98aa3d6359ce8501b8d1cd1098b7fa137613",
+      "temas": [
+        "ciclos-anidados"
+      ]
+    },
+    "Códigos/Códigos en clase/Algoritmos Python/Ejercicio_3.py": {
+      "sha256": "680b905e394b2e77db07f3a9a71e06a9062cb1e4942e5d25004d47e3c9dbb118",
+      "temas": [
+        "operaciones"
+      ]
+    },
+    "Códigos/Códigos en clase/Algoritmos Python/Ejercicio_4.py": {
+      "sha256": "fa3e08720a24e13cf3fa240777404e32c9b145c58f0b4214a53a99a3fdf016ca",
+      "temas": [
+        "operaciones"
+      ]
+    },
+    "Códigos/Códigos en clase/Algoritmos Python/Ejercicio_5.py": {
+      "sha256": "a37b7084a38e12c176322ad16578abfac61778a6240f7f8f419d39acfb028d82",
+      "temas": [
+        "acumuladores"
+      ]
+    },
+    "Códigos/Códigos en clase/Algoritmos Python/Ejercicio_6.py": {
+      "sha256": "bfb312c2cfae3584ca667bbe50cd3d9f3fb36e63bbedbcab31908ee970c54aa1",
+      "temas": [
+        "acumuladores"
+      ]
+    },
+    "Códigos/Códigos en clase/Algoritmos Python/Ejercicio_7.py": {
+      "sha256": "98f09849fee408194432ac70ae4b2da02a65faa683817cf0be2ed369437cd9d4",
+      "temas": [
+        "acumuladores"
+      ]
+    },
+    "Códigos/Códigos en clase/Algoritmos Python/Ejercicio_8.py": {
+      "sha256": "02374b2cde568baca3570f1280ca55f8e0e18833b04b9f5c1a79f631a3c9d68b",
+      "temas": [
+        "expresiones-logicas"
+      ]
+    },
+    "Códigos/Códigos en clase/Algoritmos Python/Ejercicio_9.py": {
+      "sha256": "77421c5876655d628254853e44cd98dffbec94d8dfd90f8baa91f4781f1700e6",
+      "temas": [
+        "expresiones-logicas"
+      ]
+    },
+    "Códigos/Códigos en clase/evaluacion decreditos.py": {
+      "sha256": "99c5d4de1be599f82fe7e26fbf968de73f9ca2af0529e29a8eaff58fe45df59a",
+      "temas": [
+        "condicionales-anidados",
+        "expresiones-logicas"
+      ]
+    },
+    "Códigos/Códigos en clase/simulacionNave.py": {
+      "sha256": "b7836d95c086e53c97aa0ca4029c5483b49ecc4c9cd49a4ef56df0080ea3c9e3",
+      "temas": [
+        "condicionales"
+      ]
+    },
+    "Códigos/Taller_Algoritmos_1/clasificar_envío.py": {
+      "sha256": "dab7e220a4b74a4405bde0614e5775e82feffeb373b9068a2d0ca03944cd2cc9",
+      "temas": [
+        "condicionales-anidados",
+        "expresiones-logicas",
+        "funciones"
+      ]
+    },
+    "Códigos/Taller_Algoritmos_1/prueba.py": {
+      "sha256": "4f4aec5bf489f9dd0701c29e4bb4f8af0790af2e69a1d496ac91ee2e85100d74",
+      "temas": [
+        "condicionales"
+      ]
+    },
+    "Códigos/Taller_Algoritmos_1/Taller_Algoritmos_1.py": {
+      "sha256": "eb3bc1ec6a67f883ec8680619dd7ade682892099aa6540fe0f92c201a73acbf6",
+      "temas": [
+        "entrada-datos",
+        "operaciones",
+        "condicionales",
+        "condicionales-anidados"
+      ]
+    },
+    "promedioMateria.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "temas": [
+        "sin-tema"
+      ]
+    },
+    "Taller_20_Algoritmos/01_inicio_sesion.py": {
+      "sha256": "763917bd8cb95ab2c62e3e4286502342da07df92b3671a2764fe7e525598e090",
+      "temas": [
+        "condicionales"
+      ]
+    },
+    "Taller_20_Algoritmos/02_promedio_notas.py": {
+      "sha256": "5bdf7d5e31f94568905d3e0f3353bc2adb41d272006581b0862121bd70c51670",
+      "temas": [
+        "entrada-datos"
+      ]
+    },
+    "Taller_20_Algoritmos/03_mayor_menor_edad.py": {
+      "sha256": "f562d5f3ded78c3e451698290b53e5bd8f0e10382a734c7740d4fc37d56d8ed6",
+      "temas": [
+        "condicionales"
+      ]
+    },
+    "Taller_20_Algoritmos/04_numero_mayor_menor_igual.py": {
+      "sha256": "e8e801f70998551e970bc5b31bdb6507ac8705eca9115cbdfd66c1372699489e",
+      "temas": [
+        "condicionales"
+      ]
+    },
+    "Taller_20_Algoritmos/05_positivo_negativo_cero.py": {
+      "sha256": "856b929b70227291d7a971d26c56a337e89be4eec395313aa5e3007239bc3201",
+      "temas": [
+        "condicionales"
+      ]
+    },
+    "Taller_20_Algoritmos/06_clasificar_nota.py": {
+      "sha256": "7c71518cb180996732d99fd46bd61d84d20b7a49bc76ce1498c53dcf4be79a5b",
+      "temas": [
+        "condicionales"
+      ]
+    },
+    "Taller_20_Algoritmos/07_convertir_km_millas.py": {
+      "sha256": "521393411682025d653aa27b5fb92707a6a0a0a677623050c86bf6980ac90909",
+      "temas": [
+        "operaciones"
+      ]
+    },
+    "Taller_20_Algoritmos/08_convertir_dolares_cop.py": {
+      "sha256": "0ca658eb9cde5d76e7287054939e40bac8cbc6ef8b0b1a36cf85bb31da921a85",
+      "temas": [
+        "operaciones"
+      ]
+    },
+    "Taller_20_Algoritmos/09_contratacion_personal.py": {
+      "sha256": "ba28c1a923f2353b102cc98f6c0ee136b9c5d44b0feb11ab9dee9c15db96cc75",
+      "temas": [
+        "condicionales-anidados"
+      ]
+    },
+    "Taller_20_Algoritmos/10_calculadora_basica.py": {
+      "sha256": "e2143c258f563e8bf8b529d376043cb8f2195676d9a1970e0f682939a7f87389",
+      "temas": [
+        "condicionales"
+      ]
+    },
+    "Taller_20_Algoritmos/11_pizzeria.py": {
+      "sha256": "67edfbc61c1c0dc93f21aae482da274387cf922e4cd6eb90d60db10c28582bbc",
+      "temas": [
+        "condicionales-anidados"
+      ]
+    },
+    "Taller_20_Algoritmos/12_calculadora_imc.py": {
+      "sha256": "38ec3901337d21b8b67a830a04f29c96d880efd9f7d39bfe2391afb7f182ac5a",
+      "temas": [
+        "condicionales"
+      ]
+    },
+    "Taller_20_Algoritmos/13_area_perimetro_figuras.py": {
+      "sha256": "c599f57ddb9f3fe328c42730f29861bf70d201fe9718ca16356e6a4cb416d576",
+      "temas": [
+        "condicionales-anidados"
+      ]
+    },
+    "Taller_20_Algoritmos/14_descuento_compra.py": {
+      "sha256": "f5c038a25f9fe55ca509f00da94f5cc5ea7521aefa2318f77017c70980794c41",
+      "temas": [
+        "condicionales"
+      ]
+    },
+    "Taller_20_Algoritmos/15_tarifa_taxi.py": {
+      "sha256": "beb4daa868231f1e1bfd813067e3e74bd495c56a059c32d14ef8b01713f02bcb",
+      "temas": [
+        "condicionales-anidados"
+      ]
+    },
+    "Taller_20_Algoritmos/16_salario_horas_extra.py": {
+      "sha256": "7927499d9ac1070a1e9bd4ff9c343da20b8679227841de06c70919a8e36ee245",
+      "temas": [
+        "condicionales-anidados"
+      ]
+    },
+    "Taller_20_Algoritmos/17_aprobacion_notas_asistencia.py": {
+      "sha256": "9e57a3a8cbc2ac51683719d353ebee1796ab01c77000661204c2c3137849f848",
+      "temas": [
+        "condicionales-anidados"
+      ]
+    },
+    "Taller_20_Algoritmos/18_venta_entradas_cine.py": {
+      "sha256": "4427d4a995833fe70e1bb241299d43dc09404487fb7a85387f656c8db35a28b8",
+      "temas": [
+        "condicionales-anidados"
+      ]
+    },
+    "Taller_20_Algoritmos/19_cobro_agua.py": {
+      "sha256": "fa8546b741b2c218ecd63260bc6978b58ba6fac850ad4b0d752ce949b622cc76",
+      "temas": [
+        "condicionales-anidados"
+      ]
+    },
+    "Taller_20_Algoritmos/20_hola_mundo.py": {
+      "sha256": "710af33cd182a3cdfea064075d0f12879ae6eea4d2df33cbb4e0a9b5308dc4c5",
+      "temas": [
+        "primeros-pasos"
+      ]
+    }
+  }
+}
