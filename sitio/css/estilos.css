@@ -122,6 +122,12 @@ summary { cursor: pointer; font-weight: 600; padding: .7rem 0; }
 .veredicto p { margin: .3rem 0 0; }
 .veredicto.ok { background: var(--suave); }
 .veredicto.mal { background: var(--mal-fondo); }
+.volver { gap: .4rem; margin-bottom: 1rem; }
+.logro { width: min(30rem, calc(100vw - 2rem)); padding: 1.75rem; border: 1px solid var(--borde); border-radius: 12px; background: var(--fondo); color: var(--texto); text-align: center; }
+.logro::backdrop { background: rgb(0 0 0 / .55); }
+.logro h2 { margin: .8rem 0 .5rem; font-size: 1.5rem; }
+.logro .fila { justify-content: center; margin-bottom: 0; }
+.logro-marca { display: grid; place-items: center; width: 4rem; height: 4rem; margin: 0 auto; border-radius: 50%; background: var(--acento); color: var(--sobre-acento); font-size: 2rem; font-weight: 700; }
 #aviso { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%); max-width: 90vw; padding: .7rem 1.1rem; border-radius: 8px; background: var(--texto); color: var(--fondo); visibility: hidden; z-index: 40; }
 #aviso.visible { visibility: visible; }
 

@@ -18,6 +18,7 @@ const resueltos = (t) => t.ejercicios.filter((e) => progreso.ejercicio(e.id).res
 const temaCompleto = (t) => progreso.temaVisto(t.id) && resueltos(t) === t.ejercicios.length;
 
 let limpiezas = []; // se ejecutan al salir de cada vista
+let rutaAntesDelLab = '#/'; // a dónde vuelve el botón del laboratorio
 let codigoParaLab = null; // ejemplo que se abre en el laboratorio
 
 let relojAviso;
@@ -174,6 +175,7 @@ function vistaTema(t) {
         </details>`).join('')}
       </section>
       <section><h2>Ejercicios</h2>
+        ${resueltos(t) === t.ejercicios.length ? `<p class="veredicto ok"><b>¡Excelente! Terminaste este módulo.</b></p>` : ''}
         <ol class="ruta">${t.ejercicios.map((e, n) => {
           const p = progreso.ejercicio(e.id);
           return `<li><a href="#/ejercicio/${e.id}"><span class="n ${p.resuelto ? 'hecho' : ''}">${p.resuelto ? '✓' : n + 1}</span>
@@ -357,6 +359,29 @@ function crearTaller({ valor, etiqueta, guardar, comprobar, extra = '' }) {
   return { caja, editor, botones, consola };
 }
 
+const botonVolver = (ruta, texto) => `<a class="boton chico volver" href="${ruta}"><span aria-hidden="true">←</span> ${texto}</a>`;
+
+/** Felicita al resolver el último ejercicio pendiente de un tema. */
+function celebrarModulo(t) {
+  const siguiente = temas[temas.indexOf(t) + 1];
+  const ventana = document.createElement('dialog');
+  ventana.className = 'logro';
+  ventana.setAttribute('aria-labelledby', 'logro-titulo');
+  ventana.innerHTML = `
+    <span class="logro-marca" aria-hidden="true">✓</span>
+    <h2 id="logro-titulo">¡Excelente! Terminaste un módulo</h2>
+    <p>Resolviste los ${t.ejercicios.length} ejercicios de <b>${t.titulo}</b>.</p>
+    <div class="fila">
+      ${siguiente ? `<a class="boton principal" href="#/tema/${siguiente.id}">Siguiente módulo: ${siguiente.titulo}</a>` : '<a class="boton principal" href="#/">Volver al inicio</a>'}
+      <button class="boton">Seguir aquí</button>
+    </div>`;
+  $('button', ventana).onclick = () => ventana.close();
+  ventana.addEventListener('close', () => ventana.remove());
+  limpiezas.push(() => ventana.remove());
+  document.body.append(ventana);
+  ventana.showModal();
+}
+
 /* ---------- Ejercicio ---------- */
 
 const datosDeEntrada = (entradas) => (entradas.length ? entradas.map(escapar).join('\n') : '(no pide datos)');
@@ -382,6 +407,7 @@ function vistaEjercicio(e) {
   main.innerHTML = `
     <article class="ejercicio">
       <div class="enunciado">
+        ${botonVolver(`#/tema/${e.tema.id}`, 'Volver al tema')}
         <p class="tenue"><a href="#/tema/${e.tema.id}">${e.tema.titulo}</a> · Ejercicio ${e.numero} de ${e.tema.ejercicios.length} · ${NIVELES[e.dificultad]}</p>
         <h1>${e.titulo} <span id="marca-resuelto" class="etiqueta ok" ${guardado.resuelto ? '' : 'hidden'}>Resuelto</span></h1>
         ${e.enunciado}
@@ -471,10 +497,13 @@ function vistaEjercicio(e) {
             <div><h3>Tu programa mostró</h3><pre class="codigo">${escapar(fallo.salida.slice(0, 1500).trimEnd()) || '(nada)'}</pre></div>
           </div></div>` : ''}`;
       $('#marca-resuelto').hidden = !progreso.ejercicio(e.id).resuelto;
+      const terminoModulo = bien && !antes.resuelto && resueltos(e.tema) === e.tema.ejercicios.length;
+      if (terminoModulo) progreso.marcarTema(e.tema.id, true);
       pintarSolucion();
       pintarSiguiente();
       pintarMenu(e.tema.id);
       zona.scrollIntoView({ block: 'nearest' });
+      if (terminoModulo) celebrarModulo(e.tema);
     },
   });
   $('#taller').append(taller.caja);
@@ -501,6 +530,7 @@ function vistaLaboratorio() {
   codigoParaLab = null;
   main.innerHTML = `
     <article class="laboratorio">
+      ${botonVolver(rutaAntesDelLab, nombreDeRuta(rutaAntesDelLab) ? `Volver a ${nombreDeRuta(rutaAntesDelLab)}` : 'Volver al inicio')}
       <h1>Laboratorio</h1>
       <p>Python real, ejecutado en tu navegador. Experimenta sin miedo: si algo se queda en un bucle, se detiene a los 5 segundos.</p>
       ${ejemplo !== null ? '<p class="nota" id="aviso-ejemplo">Estás viendo un ejemplo. Tu código guardado sigue intacto hasta que edites este. <button class="boton chico" id="volver">Volver a mi código</button></p>' : ''}
@@ -535,6 +565,7 @@ function navegar() {
   const tema = tipo === 'tema' && temas.find((t) => t.id === id);
   const ejercicio = tipo === 'ejercicio' && ejercicios.find((e) => e.id === id);
   if (tema || ejercicio) progreso.recordar(location.hash);
+  if (tema || ejercicio || !tipo) rutaAntesDelLab = tipo ? location.hash : '#/';
   pintarMenu(tema ? tema.id : ejercicio ? ejercicio.tema.id : null);
 
   let titulo = '';
