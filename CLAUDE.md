@@ -6,6 +6,8 @@ Sitio estático en español para que principiantes estudien lógica de programac
 
 - `sitio/index.html`, `sitio/css/estilos.css`: página única y estilos (variables de color para los dos modos).
 - `sitio/contenido/indice.js`: orden de la ruta. `sitio/contenido/temas/<id>.js`: un archivo por tema, **solo datos**.
+- `sitio/contenido/proyectos.js`: proyectos guiados que siguen a un tema. `sitio/contenido/practica/codigo.js` y `logica.js`: práctica libre, que no cuenta en el avance de la ruta.
+- `sitio/js/logica.js`: retos de lógica (responder, elegir, ordenar).
 - `sitio/js/app.js`: navegación y vistas. `editor.js`, `resaltar.js`: editor. `progreso.js`: localStorage.
 - `sitio/js/motor.js` (hilo principal) → `trabajador.js` (Web Worker con Pyodide) → `motor.py` (ejecuta el código).
 - `sitio/js/comparar.js`: juzga las respuestas. `explicar.js`: traduce los errores de Python.
@@ -54,6 +56,12 @@ export default {
 - Los mensajes de `input()` no cuentan como salida. Se ignoran mayúsculas, espacios repetidos y líneas vacías, y `20` equivale a `20.0`.
 - Dentro de una plantilla con comillas invertidas, `${` y `\` necesitan escape.
 - Tono: frases cortas, analogías cotidianas, trato de "tú". Explica cada término nuevo.
+
+## Proyectos y práctica
+
+- **Proyecto** (`proyectos.js`): como un ejercicio, pero con `despuesDe: '<id de tema>'` y `pasos: [{ titulo, guia }]` (mínimo 4) en lugar de `pistas`. Máximo uno por tema. La `guia` orienta con preguntas: **no nombra la instrucción ni da el código**. La solución se habilita al resolverlo o tras 3 intentos.
+- **Práctica de código** (`practica/codigo.js`): un ejercicio normal con `tema: '<id>'`, el último tema que se necesita para resolverlo. Va en un grupo.
+- **Reto de lógica** (`practica/logica.js`): `tipo` es `respuesta`, `opcion` u `ordenar`; el formato está al inicio del archivo. Si un reto `respuesta` tiene `codigo`, el verificador lo ejecuta y compara.
 
 ## Cómo funciona input()
 

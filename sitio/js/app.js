@@ -1,8 +1,12 @@
 import { temas } from '../contenido/indice.js';
+import { proyectos } from '../contenido/proyectos.js';
+import { gruposCodigo } from '../contenido/practica/codigo.js';
+import { gruposLogica } from '../contenido/practica/logica.js';
 import { crearEditor } from './editor.js';
 import { escapar, resaltar } from './resaltar.js';
 import { requisitosPendientes, salidaCorrecta } from './comparar.js';
 import { describir } from './explicar.js';
+import { pintarReto } from './logica.js';
 import * as motor from './motor.js';
 import * as progreso from './progreso.js';
 
@@ -11,10 +15,48 @@ const $$ = (s, raiz = document) => [...raiz.querySelectorAll(s)];
 const main = $('#contenido');
 const menu = $('#menu');
 
-const ejercicios = temas.flatMap((t) => t.ejercicios.map((e, i) => ({ ...e, tema: t, numero: i + 1 })));
+const proyectoDe = (t) => proyectos.find((p) => p.despuesDe === t.id);
+const irATema = (t) => (t ? { ruta: `#/tema/${t.id}`, texto: `Siguiente módulo: ${t.titulo}` } : { ruta: '#/', texto: 'Volver al inicio' });
+const irAProyecto = (p) => ({ ruta: `#/ejercicio/${p.id}`, texto: `Proyecto guiado: ${p.titulo}` });
+const siguienteDe = (lista, i, prefijo, tipo) => (lista[i + 1]
+  ? { ruta: `#/${tipo}/${lista[i + 1].id}`, texto: `${prefijo}: ${lista[i + 1].titulo}` }
+  : { ruta: '#/practica', texto: 'Volver a la práctica' });
+
+/* Todo lo que se resuelve con código comparte la misma vista. "clase" dice de dónde viene. */
+const ejercicios = [
+  ...temas.flatMap((t, n) => t.ejercicios.map((e, i) => ({
+    ...e, clase: 'tema', tema: t,
+    volver: { ruta: `#/tema/${t.id}`, texto: 'Volver al tema' },
+    lugar: `${t.titulo} · Ejercicio ${i + 1} de ${t.ejercicios.length}`,
+    siguiente: t.ejercicios[i + 1]
+      ? { ruta: `#/ejercicio/${t.ejercicios[i + 1].id}`, texto: `Siguiente ejercicio: ${t.ejercicios[i + 1].titulo}` }
+      : proyectoDe(t) ? irAProyecto(proyectoDe(t)) : irATema(temas[n + 1]),
+  }))),
+  ...proyectos.map((p) => {
+    const n = temas.findIndex((t) => t.id === p.despuesDe);
+    return {
+      ...p, clase: 'proyecto', tema: temas[n],
+      volver: { ruta: `#/tema/${p.despuesDe}`, texto: 'Volver al tema' },
+      lugar: `Proyecto guiado · Después de ${temas[n].titulo}`,
+      siguiente: irATema(temas[n + 1]),
+    };
+  }),
+  ...gruposCodigo.flatMap((g) => g.ejercicios).map((e, i, lista) => ({
+    ...e, clase: 'codigo', tema: temas.find((t) => t.id === e.tema),
+    volver: { ruta: '#/practica', texto: 'Volver a la práctica' },
+    lugar: `Práctica de código · Ejercicio ${i + 1} de ${lista.length}`,
+    siguiente: siguienteDe(lista, i, 'Siguiente ejercicio', 'ejercicio'),
+  })),
+];
+const retosLogica = gruposLogica.flatMap((g) => g.retos).map((x, i, lista) => ({
+  ...x, lugar: `Práctica de lógica · Reto ${i + 1} de ${lista.length}`, siguiente: siguienteDe(lista, i, 'Siguiente reto', 'logica'),
+}));
+const deLaRuta = ejercicios.filter((e) => e.clase !== 'codigo'); // la práctica es libre: no cuenta en el avance
+const dePractica = [...ejercicios.filter((e) => e.clase === 'codigo'), ...retosLogica];
 const NIVELES = ['', 'Muy fácil', 'Fácil', 'Medio', 'Difícil', 'Reto'];
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
-const resueltos = (t) => t.ejercicios.filter((e) => progreso.ejercicio(e.id).resuelto).length;
+const resuelto = (e) => progreso.ejercicio(e.id).resuelto;
+const resueltos = (t) => t.ejercicios.filter(resuelto).length;
 const temaCompleto = (t) => progreso.temaVisto(t.id) && resueltos(t) === t.ejercicios.length;
 
 let limpiezas = []; // se ejecutan al salir de cada vista
@@ -32,9 +74,9 @@ function avisar(mensaje) {
 /* ---------- Progreso general y menú ---------- */
 
 function calcularAvance() {
-  const total = temas.length + ejercicios.length;
+  const total = temas.length + deLaRuta.length;
   const hechos = temas.filter((t) => progreso.temaVisto(t.id)).length
-    + ejercicios.filter((e) => progreso.ejercicio(e.id).resuelto).length;
+    + deLaRuta.filter(resuelto).length;
   return { total, hechos, porcentaje: Math.floor((hechos / total) * 100) };
 }
 
@@ -42,18 +84,30 @@ function barra(porcentaje, etiqueta) {
   return `<div class="progreso" role="progressbar" aria-label="${etiqueta}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${porcentaje}"><span style="width:${porcentaje}%"></span></div>`;
 }
 
-function pintarMenu(temaActual) {
+/** Proyecto que sigue a un tema, para el menú y para las listas. */
+function filaProyecto(t, actual) {
+  const p = proyectoDe(t);
+  if (!p) return '';
+  return `<li class="proyecto"><a href="#/ejercicio/${p.id}" ${p.id === actual ? 'aria-current="page"' : ''}>
+    <span class="n ${resuelto(p) ? 'hecho' : ''}">${resuelto(p) ? '✓' : '★'}</span>
+    <span><b>${p.titulo}</b></span><small>Proyecto</small></a></li>`;
+}
+
+/** "actual" es el id del tema, del proyecto, o 'practica'. */
+function pintarMenu(actual) {
   const { porcentaje } = calcularAvance();
   const lista = (avanzado) => temas.filter((t) => Boolean(t.avanzado) === avanzado).map((t) => `
-    <li><a href="#/tema/${t.id}" ${t.id === temaActual ? 'aria-current="page"' : ''}>
+    <li><a href="#/tema/${t.id}" ${t.id === actual ? 'aria-current="page"' : ''}>
       <span class="n ${temaCompleto(t) ? 'hecho' : ''}">${temaCompleto(t) ? '✓' : temas.indexOf(t) + 1}</span>
       <span>${t.titulo}</span>
       <small aria-label="${resueltos(t)} de ${t.ejercicios.length} ejercicios resueltos">${resueltos(t)}/${t.ejercicios.length}</small>
-    </a></li>`).join('');
+    </a></li>${filaProyecto(t, actual)}`).join('');
   menu.innerHTML = `
     <div class="menu-avance"><p>Tu avance: <b>${porcentaje} %</b></p>${barra(porcentaje, 'Avance total')}</div>
     <h2>Temas de clase</h2><ol>${lista(false)}</ol>
-    <h2>Avanzado</h2><ol>${lista(true)}</ol>`;
+    <h2>Avanzado</h2><ol>${lista(true)}</ol>
+    <h2>Práctica libre</h2><ol><li><a href="#/practica" ${actual === 'practica' ? 'aria-current="page"' : ''}>
+      <span class="n" aria-hidden="true">+</span><span>Código y lógica</span><small>${dePractica.filter(resuelto).length}/${dePractica.length}</small></a></li></ol>`;
 }
 
 function abrirMenu(abrir) {
@@ -75,13 +129,16 @@ function siguientePaso() {
     if (!progreso.temaVisto(t.id)) return { ruta: `#/tema/${t.id}`, texto: t.titulo };
     const e = t.ejercicios.find((x) => !progreso.ejercicio(x.id).resuelto);
     if (e) return { ruta: `#/ejercicio/${e.id}`, texto: e.titulo };
+    const p = proyectoDe(t);
+    if (p && !resuelto(p)) return { ruta: `#/ejercicio/${p.id}`, texto: p.titulo };
   }
   return null;
 }
 
 function nombreDeRuta(ruta) {
-  const [, tipo, id] = ruta?.match(/^#\/(tema|ejercicio)\/(.+)$/) ?? [];
-  return (tipo === 'tema' ? temas : ejercicios).find((x) => x.id === id)?.titulo;
+  if (ruta === '#/practica') return 'Práctica';
+  const [, tipo, id] = ruta?.match(/^#\/(tema|ejercicio|logica)\/(.+)$/) ?? [];
+  return ({ tema: temas, ejercicio: ejercicios, logica: retosLogica }[tipo] ?? []).find((x) => x.id === id)?.titulo;
 }
 
 /* ---------- Inicio ---------- */
@@ -96,7 +153,7 @@ function vistaInicio() {
       <span class="n ${temaCompleto(t) ? 'hecho' : ''}">${temaCompleto(t) ? '✓' : temas.indexOf(t) + 1}</span>
       <span><b>${t.titulo}</b><span class="tenue">${t.resumen}</span></span>
       <small>${resueltos(t)} de ${t.ejercicios.length}</small>
-    </a></li>`).join('');
+    </a></li>${filaProyecto(t)}`).join('');
 
   main.innerHTML = `
     <section class="portada">
@@ -104,6 +161,7 @@ function vistaInicio() {
       <p>Lee un tema corto, pruébalo en Python aquí mismo y resuelve ejercicios que se corrigen solos. No hay que instalar nada.</p>
       <div class="fila">
         ${continuar ? `<a class="boton principal" href="${continuar.ruta}">${hechos || guardada ? 'Continuar' : 'Empezar'}: ${continuar.texto}</a>` : '<b>Completaste toda la ruta.</b>'}
+        <a class="boton" href="#/practica">Práctica libre</a>
         <a class="boton" href="#/laboratorio">Abrir el laboratorio</a>
       </div>
       <p class="tenue">${hechos} de ${total} pasos completados (${porcentaje} %)</p>
@@ -180,7 +238,7 @@ function vistaTema(t) {
           const p = progreso.ejercicio(e.id);
           return `<li><a href="#/ejercicio/${e.id}"><span class="n ${p.resuelto ? 'hecho' : ''}">${p.resuelto ? '✓' : n + 1}</span>
             <span><b>${e.titulo}</b></span><small>${NIVELES[e.dificultad]}</small></a></li>`;
-        }).join('')}</ol>
+        }).join('')}${filaProyecto(t)}</ol>
       </section>
       <div class="fila final">
         <button class="boton principal" id="visto"></button>
@@ -361,18 +419,17 @@ function crearTaller({ valor, etiqueta, guardar, comprobar, extra = '' }) {
 
 const botonVolver = (ruta, texto) => `<a class="boton chico volver" href="${ruta}"><span aria-hidden="true">←</span> ${texto}</a>`;
 
-/** Felicita al resolver el último ejercicio pendiente de un tema. */
-function celebrarModulo(t) {
-  const siguiente = temas[temas.indexOf(t) + 1];
+/** Felicita al terminar un módulo o un proyecto. */
+function celebrar({ titulo, texto, siguiente }) {
   const ventana = document.createElement('dialog');
   ventana.className = 'logro';
   ventana.setAttribute('aria-labelledby', 'logro-titulo');
   ventana.innerHTML = `
     <span class="logro-marca" aria-hidden="true">✓</span>
-    <h2 id="logro-titulo">¡Excelente! Terminaste un módulo</h2>
-    <p>Resolviste los ${t.ejercicios.length} ejercicios de <b>${t.titulo}</b>.</p>
+    <h2 id="logro-titulo">${titulo}</h2>
+    <p>${texto}</p>
     <div class="fila">
-      ${siguiente ? `<a class="boton principal" href="#/tema/${siguiente.id}">Siguiente módulo: ${siguiente.titulo}</a>` : '<a class="boton principal" href="#/">Volver al inicio</a>'}
+      <a class="boton principal" href="${siguiente.ruta}">${siguiente.texto}</a>
       <button class="boton">Seguir aquí</button>
     </div>`;
   $('button', ventana).onclick = () => ventana.close();
@@ -399,33 +456,42 @@ export async function probar(ejercicio, codigo) {
   return { pendientes, casos, bien: !pendientes.length && casos.length === ejercicio.casos.length && casos.every((c) => c.bien) };
 }
 
+const enMenu = (e) => ({ tema: e.tema?.id, proyecto: e.id, codigo: 'practica' })[e.clase];
+
 function vistaEjercicio(e) {
   const guardado = progreso.ejercicio(e.id);
-  const pos = ejercicios.findIndex((x) => x.id === e.id);
-  const siguiente = ejercicios[pos + 1];
+  const esProyecto = e.clase === 'proyecto';
+  const intentosParaVer = esProyecto ? 3 : 1;
   const primero = e.casos[0];
   main.innerHTML = `
     <article class="ejercicio">
       <div class="enunciado">
-        ${botonVolver(`#/tema/${e.tema.id}`, 'Volver al tema')}
-        <p class="tenue"><a href="#/tema/${e.tema.id}">${e.tema.titulo}</a> · Ejercicio ${e.numero} de ${e.tema.ejercicios.length} · ${NIVELES[e.dificultad]}</p>
+        ${botonVolver(e.volver.ruta, e.volver.texto)}
+        <p class="tenue">${e.lugar} · ${NIVELES[e.dificultad]}</p>
         <h1>${e.titulo} <span id="marca-resuelto" class="etiqueta ok" ${guardado.resuelto ? '' : 'hidden'}>Resuelto</span></h1>
         ${e.enunciado}
+        ${e.clase === 'codigo' ? `<p class="tenue">Usa lo visto hasta <a href="#/tema/${e.tema.id}">${e.tema.titulo}</a>.</p>` : ''}
         <h2>Ejemplo</h2>
         <div class="comparacion">
           <div><h3>Entrada</h3><pre class="codigo">${datosDeEntrada(primero.entradas)}</pre></div>
           <div><h3>Salida</h3><pre class="codigo">${escapar(primero.salida)}</pre></div>
         </div>
         ${primero.entradas.length ? '<p class="tenue">Cada línea de entrada responde a un <code>input()</code>. Los mensajes que pongas dentro de <code>input()</code> no afectan la corrección.</p>' : ''}
-        <h2>Pistas</h2>
-        <ol id="pistas"></ol>
-        <button class="boton chico" id="pista"></button>
+        ${esProyecto
+          ? `<h2>Tu guía</h2><p class="tenue">Avanza paso a paso y marca lo que vayas logrando. Las preguntas te orientan; el programa lo decides tú.</p>
+        <ol class="guia">${e.pasos.map((p, i) => `<li><label><input type="checkbox" data-paso="${i}" ${guardado.pasos?.includes(i) ? 'checked' : ''}><span><b>${p.titulo}</b>${p.guia}</span></label></li>`).join('')}</ol>`
+          : '<h2>Pistas</h2><ol id="pistas"></ol><button class="boton chico" id="pista"></button>'}
         <h2>Solución</h2>
         <div id="solucion"></div>
       </div>
       <div class="practica"><div id="taller"></div><div id="resultados" aria-live="polite"></div>
         <div class="fila final" id="siguiente"></div></div>
     </article>`;
+
+  /* Pasos marcados en los proyectos */
+  $$('[data-paso]').forEach((c) => {
+    c.onchange = () => progreso.actualizarEjercicio(e.id, { pasos: $$('[data-paso]:checked').map((x) => Number(x.dataset.paso)) });
+  });
 
   /* Pistas progresivas */
   const pintarPistas = () => {
@@ -435,27 +501,26 @@ function vistaEjercicio(e) {
     b.hidden = n === e.pistas.length;
     b.textContent = n ? `Ver otra pista (${n} de ${e.pistas.length})` : 'Ver una pista';
   };
-  $('#pista').onclick = () => {
-    progreso.actualizarEjercicio(e.id, { pistas: progreso.ejercicio(e.id).pistas + 1 });
+  if (!esProyecto) {
+    $('#pista').onclick = () => {
+      progreso.actualizarEjercicio(e.id, { pistas: progreso.ejercicio(e.id).pistas + 1 });
+      pintarPistas();
+    };
     pintarPistas();
-  };
-  pintarPistas();
+  }
 
-  /* Solución: disponible tras comprobar al menos una vez */
+  /* Solución: disponible tras comprobar una vez, o tres en los proyectos */
   const pintarSolucion = () => {
     const p = progreso.ejercicio(e.id);
     const abierta = $('#solucion details')?.open;
-    $('#solucion').innerHTML = p.intentos || p.resuelto
-      ? `<details ${abierta ? 'open' : ''}><summary>Ver una solución explicada</summary>${bloqueCodigo(e.solucion)}<p>${e.explicacion}</p></details>`
-      : '<p class="tenue">Se habilita cuando compruebes tu primer intento.</p>';
+    $('#solucion').innerHTML = p.intentos >= intentosParaVer || p.resuelto
+      ? `<details ${abierta ? 'open' : ''}><summary>${esProyecto ? 'Ver una solución posible' : 'Ver una solución explicada'}</summary>${bloqueCodigo(e.solucion)}<p>${e.explicacion}</p></details>`
+      : `<p class="tenue">${esProyecto ? 'Se habilita al resolverlo o después de comprobar tres intentos.' : 'Se habilita cuando compruebes tu primer intento.'}</p>`;
   };
   pintarSolucion();
 
   const pintarSiguiente = () => {
-    const listo = progreso.ejercicio(e.id).resuelto;
-    $('#siguiente').innerHTML = siguiente
-      ? `<a class="boton ${listo ? 'principal' : ''}" href="#/ejercicio/${siguiente.id}">Siguiente ejercicio: ${siguiente.titulo}</a>`
-      : '<a class="boton" href="#/">Volver al inicio</a>';
+    $('#siguiente').innerHTML = `<a class="boton ${resuelto(e) ? 'principal' : ''}" href="${e.siguiente.ruta}">${e.siguiente.texto}</a>`;
   };
   pintarSiguiente();
 
@@ -497,13 +562,23 @@ function vistaEjercicio(e) {
             <div><h3>Tu programa mostró</h3><pre class="codigo">${escapar(fallo.salida.slice(0, 1500).trimEnd()) || '(nada)'}</pre></div>
           </div></div>` : ''}`;
       $('#marca-resuelto').hidden = !progreso.ejercicio(e.id).resuelto;
-      const terminoModulo = bien && !antes.resuelto && resueltos(e.tema) === e.tema.ejercicios.length;
+      const primeraVez = bien && !antes.resuelto;
+      const terminoModulo = primeraVez && e.clase === 'tema' && resueltos(e.tema) === e.tema.ejercicios.length;
       if (terminoModulo) progreso.marcarTema(e.tema.id, true);
       pintarSolucion();
       pintarSiguiente();
-      pintarMenu(e.tema.id);
+      pintarMenu(enMenu(e));
       zona.scrollIntoView({ block: 'nearest' });
-      if (terminoModulo) celebrarModulo(e.tema);
+      if (terminoModulo) {
+        const proyecto = proyectoDe(e.tema);
+        celebrar({
+          titulo: '¡Excelente! Terminaste un módulo',
+          texto: `Resolviste los ${e.tema.ejercicios.length} ejercicios de <b>${e.tema.titulo}</b>.${proyecto ? ' Ahora ponlo todo junto en un proyecto.' : ''}`,
+          siguiente: proyecto ? irAProyecto(proyecto) : irATema(temas[temas.indexOf(e.tema) + 1]),
+        });
+      } else if (primeraVez && esProyecto) {
+        celebrar({ titulo: '¡Excelente! Terminaste un proyecto', texto: `Construiste <b>${e.titulo}</b> por tu cuenta.`, siguiente: e.siguiente });
+      }
     },
   });
   $('#taller').append(taller.caja);
@@ -512,6 +587,51 @@ function vistaEjercicio(e) {
     taller.editor.valor = e.inicial;
     $('#resultados').innerHTML = '';
   };
+}
+
+/* ---------- Práctica libre ---------- */
+
+function vistaPractica() {
+  const fila = (x, tipo, detalle, n) => `<li><a href="#/${tipo}/${x.id}">
+    <span class="n ${resuelto(x) ? 'hecho' : ''}">${resuelto(x) ? '✓' : n + 1}</span>
+    <span><b>${x.titulo}</b>${detalle ? `<span class="tenue">${detalle}</span>` : ''}</span><small>${NIVELES[x.dificultad]}</small></a></li>`;
+  const codigo = ejercicios.filter((e) => e.clase === 'codigo');
+  const cuenta = (lista) => `${lista.filter(resuelto).length} de ${lista.length} resueltos`;
+  main.innerHTML = `
+    <article class="lectura">
+      ${botonVolver('#/', 'Volver al inicio')}
+      <h1>Práctica</h1>
+      <p class="entrada">Ejercicios sueltos para entrenar. Hazlos en el orden que quieras: no cambian tu avance en la ruta.</p>
+      <div class="fila"><button class="boton" data-ir="practica-codigo">Práctica de código</button><button class="boton" data-ir="practica-logica">Práctica de lógica</button></div>
+      <section id="practica-codigo"><h2>Práctica de código</h2>
+        <p>Escribe un programa completo y compruébalo. <span class="tenue">${cuenta(codigo)}</span></p>
+        ${gruposCodigo.map((g) => `<h3>${g.titulo}</h3><ol class="ruta">${g.ejercicios.map((x, i) =>
+          fila(x, 'ejercicio', `Hasta ${temas.find((t) => t.id === x.tema).titulo}`, i)).join('')}</ol>`).join('')}
+      </section>
+      <section id="practica-logica"><h2>Práctica de lógica</h2>
+        <p>Retos para razonar, sin escribir código. <span class="tenue">${cuenta(retosLogica)}</span></p>
+        ${gruposLogica.map((g) => `<h3>${g.titulo}</h3><p class="tenue">${g.descripcion}</p><ol class="ruta">${g.retos.map((x, i) => fila(x, 'logica', '', i)).join('')}</ol>`).join('')}
+      </section>
+    </article>`;
+  $$('[data-ir]').forEach((b) => { b.onclick = () => $(`#${b.dataset.ir}`).scrollIntoView(); });
+}
+
+function vistaLogica(x) {
+  main.innerHTML = `
+    <article class="lectura">
+      ${botonVolver('#/practica', 'Volver a la práctica')}
+      <p class="tenue">${x.lugar} · ${NIVELES[x.dificultad]}</p>
+      <h1>${x.titulo} <span id="marca-resuelto" class="etiqueta ok" ${resuelto(x) ? '' : 'hidden'}>Resuelto</span></h1>
+      <div id="reto"></div>
+      <div class="fila final"><a id="siguiente" class="boton ${resuelto(x) ? 'principal' : ''}" href="${x.siguiente.ruta}">${x.siguiente.texto}</a></div>
+    </article>`;
+  pintarReto($('#reto'), x, {
+    alResolver() {
+      $('#marca-resuelto').hidden = false;
+      $('#siguiente').classList.add('principal');
+      pintarMenu('practica');
+    },
+  });
 }
 
 /* ---------- Laboratorio ---------- */
@@ -564,13 +684,16 @@ function navegar() {
   const [, tipo, id] = location.hash.match(/^#\/(\w*)\/?([a-z0-9-]*)$/) ?? [];
   const tema = tipo === 'tema' && temas.find((t) => t.id === id);
   const ejercicio = tipo === 'ejercicio' && ejercicios.find((e) => e.id === id);
-  if (tema || ejercicio) progreso.recordar(location.hash);
-  if (tema || ejercicio || !tipo) rutaAntesDelLab = tipo ? location.hash : '#/';
-  pintarMenu(tema ? tema.id : ejercicio ? ejercicio.tema.id : null);
+  const reto = tipo === 'logica' && retosLogica.find((x) => x.id === id);
+  if (tema || (ejercicio && ejercicio.clase !== 'codigo')) progreso.recordar(location.hash);
+  if (tipo !== 'laboratorio') rutaAntesDelLab = nombreDeRuta(location.hash) ? location.hash : '#/';
+  pintarMenu(tema ? tema.id : ejercicio ? enMenu(ejercicio) : reto || tipo === 'practica' ? 'practica' : null);
 
   let titulo = '';
   if (tema) { vistaTema(tema); titulo = tema.titulo; }
   else if (ejercicio) { vistaEjercicio(ejercicio); titulo = ejercicio.titulo; }
+  else if (reto) { vistaLogica(reto); titulo = reto.titulo; }
+  else if (tipo === 'practica') { vistaPractica(); titulo = 'Práctica'; }
   else if (tipo === 'laboratorio') { vistaLaboratorio(); titulo = 'Laboratorio'; }
   else if (!tipo) vistaInicio();
   else {

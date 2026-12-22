@@ -24,6 +24,7 @@ h3 { font-size: .9rem; margin: 0 0 .3rem; }
 a { color: var(--acento); }
 :focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
 main:focus { outline: none; }
+code, pre, .editor, .editor *, .campo * { font-variant-ligatures: none !important; } /* que != no se dibuje como ≠; los "font:" abreviados lo reinician */
 code { font-family: var(--mono); font-size: .92em; background: var(--suave); padding: .1em .3em; border-radius: 4px; }
 pre code { background: none; padding: 0; font-size: 1em; }
 .tenue { color: var(--tenue); font-size: .93rem; }
@@ -122,6 +123,24 @@ summary { cursor: pointer; font-weight: 600; padding: .7rem 0; }
 .veredicto p { margin: .3rem 0 0; }
 .veredicto.ok { background: var(--suave); }
 .veredicto.mal { background: var(--mal-fondo); }
+#menu .proyecto b { font-weight: inherit; }
+.ruta .proyecto a { background: var(--panel); }
+.lectura h3 { font-size: 1.05rem; margin: 1.6rem 0 .2rem; }
+.guia { padding-left: 1.4rem; }
+.guia li { margin: .7rem 0; }
+.guia label { display: flex; gap: .7rem; align-items: start; cursor: pointer; }
+.guia b { display: block; }
+.guia input, .opciones input { flex: none; width: 1.2rem; height: 1.2rem; margin: .2rem 0 0; accent-color: var(--acento); }
+.campo { display: block; max-width: 24rem; font-weight: 600; }
+.campo input, .campo textarea { display: block; width: 100%; margin-top: .3rem; padding: .6rem .7rem; font: 1rem var(--mono); color: var(--texto); background: var(--fondo); border: 1px solid var(--tenue); border-radius: 8px; }
+.opciones { border: 0; padding: 0; margin: 0; }
+.opciones legend { font-weight: 600; padding: 0; margin-bottom: .3rem; }
+.opciones label { display: flex; gap: .7rem; padding: .65rem .8rem; margin: .4rem 0; border: 1px solid var(--borde); border-radius: 8px; cursor: pointer; }
+.opciones label:has(:checked) { border-color: var(--acento); background: var(--suave); }
+.ordenar { padding: 0; list-style: none; counter-reset: paso; }
+.ordenar li { display: flex; align-items: center; gap: .5rem; padding: .5rem .8rem; border: 1px solid var(--borde); border-radius: 8px; counter-increment: paso; }
+.ordenar li::before { content: counter(paso) "."; font-weight: 600; color: var(--tenue); }
+.ordenar span { flex: 1; }
 .volver { gap: .4rem; margin-bottom: 1rem; }
 .logro { width: min(30rem, calc(100vw - 2rem)); padding: 1.75rem; border: 1px solid var(--borde); border-radius: 12px; background: var(--fondo); color: var(--texto); text-align: center; }
 .logro::backdrop { background: rgb(0 0 0 / .55); }
@@ -140,4 +159,4 @@ summary { cursor: pointer; font-weight: 600; padding: .7rem 0; }
   .menu-abierto { overflow: hidden; }
   .editor, .consola-texto { font-size: 1rem; }
 }
-@media (max-width: 26rem) { .marca span { display: none; } .barra { gap: .4rem; } }
+@media (max-width: 26rem) { .enlace-practica { display: none; } .marca span { display: none; } .barra { gap: .4rem; } }

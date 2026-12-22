@@ -6,6 +6,8 @@ Página para estudiar y practicar lógica de programación con Python, pensada p
 
 - **16 temas** en orden: 12 de clase (de `print()` a los ciclos anidados) y 4 avanzados (listas, diccionarios, funciones y manejo de errores).
 - **80 ejercicios** con pistas, corrección automática y solución explicada, que se habilita después del primer intento.
+- **5 proyectos guiados** al terminar ciertos temas: los pasos orientan con preguntas, sin dar el código.
+- **Práctica libre** con 17 ejercicios de código y 22 retos de lógica.
 - **Laboratorio** con Python real, entrada de datos, errores explicados en español y límite de 5 segundos para los bucles infinitos.
 - **Progreso** guardado en el navegador, que se puede exportar e importar.
 - Modo claro y oscuro, y diseño para celular.
@@ -30,7 +32,7 @@ Está disponible la biblioteca estándar de Python, pero no los paquetes que abr
 
 ## Agregar o cambiar contenido
 
-Cada tema es un archivo de datos en `sitio/contenido/temas/`. Para agregar uno, crea el archivo y añádelo en `sitio/contenido/indice.js`. El formato está en `CLAUDE.md`. Después comprueba todo:
+Cada tema es un archivo de datos en `sitio/contenido/temas/`. Para agregar uno, crea el archivo y añádelo en `sitio/contenido/indice.js`. Los proyectos están en `sitio/contenido/proyectos.js` y la práctica en `sitio/contenido/practica/`. El formato está en `CLAUDE.md`. Después comprueba todo:
 
 ```
 npm run verificar

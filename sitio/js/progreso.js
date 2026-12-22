@@ -19,6 +19,7 @@ function limpiar(datos) {
       resuelto: e.resuelto === true,
       intentos: Number.isInteger(e.intentos) && e.intentos > 0 ? e.intentos : 0,
       pistas: Number.isInteger(e.pistas) && e.pistas > 0 ? e.pistas : 0,
+      pasos: Array.isArray(e.pasos) ? e.pasos.filter((n) => Number.isInteger(n) && n >= 0 && n < 50) : undefined,
       codigo: texto(e.codigo),
     };
   }
@@ -107,6 +108,7 @@ export function importar(json) {
       resuelto: a.resuelto || n.resuelto,
       intentos: Math.max(a.intentos, n.intentos),
       pistas: Math.max(a.pistas, n.pistas),
+      pasos: a.pasos || n.pasos ? [...new Set([...(a.pasos ?? []), ...(n.pasos ?? [])])] : undefined,
       codigo: usarNuevo ? n.codigo : a.codigo,
     };
   }
