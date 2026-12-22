@@ -1,69 +1,96 @@
 export default {
   id: 'acumuladores',
-  titulo: 'Acumuladores y contadores',
-  resumen: 'Sumar, contar y encontrar el mayor mientras un ciclo avanza.',
+  titulo: 'Contar y sumar en un ciclo',
+  resumen: 'Llevar cuentas mientras el ciclo da vueltas: contadores y acumuladores.',
   teoria: [
     {
-      titulo: 'Contador: ¿cuántos?',
-      html: `<p>Un <b>contador</b> aumenta de uno en uno, como el portero que hace clic cada vez que alguien entra. Empieza en 0, antes del ciclo.</p>`,
-      ejemplo: { codigo: `pares = 0
+      titulo: 'Contar: el portero de la fiesta',
+      html: `<p>El portero tiene un aparatico y hace clic cada vez que entra alguien. Empieza en 0 y sube de uno en uno. Una variable que hace eso se llama <b>contador</b>.</p>`,
+      ejemplo: {
+        codigo: `pares = 0
 for i in range(1, 11):
     if i % 2 == 0:
-        pares += 1
-print("Hay", pares, "pares")` },
-      despues: '<p><code>pares += 1</code> es la forma corta de <code>pares = pares + 1</code>.</p>',
+        pares = pares + 1
+print("Hay", pares, "pares")`,
+        salida: 'Hay 5 pares',
+        pasos: ['El contador empieza en 0, <b>antes</b> del ciclo.', 'Recorre del 1 al 10.', '¿Es par?', 'Clic: suma 1 al contador.', 'Ya terminó el ciclo. Muestra cuántos contó.'],
+      },
+      despues: '<p>Existe un atajo: <code>pares += 1</code> hace lo mismo que <code>pares = pares + 1</code>. Usa el que te parezca más claro.</p>',
     },
     {
-      titulo: 'Acumulador: ¿cuánto en total?',
-      html: `<p>Un <b>acumulador</b> suma valores que cambian, como una alcancía: cada moneda es distinta y el total crece.</p>`,
-      ejemplo: { codigo: `suma = 0
+      titulo: 'Sumar: la alcancía',
+      html: `<p>A la alcancía le echas monedas de distinto valor, y adentro se va juntando todo. Una variable que junta valores se llama <b>acumulador</b>.</p>`,
+      ejemplo: {
+        codigo: `suma = 0
 for i in range(1, 4):
     nota = float(input(f"Nota {i}: "))
-    suma += nota
+    suma = suma + nota
 print("Suma:", suma)
-print("Promedio:", round(suma / 3, 2))`, entradas: ['4', '3.5', '4.5'] },
+print("Promedio:", suma / 3)`,
+        entradas: ['4', '3', '5'],
+        salida: `Nota 1: 4
+Nota 2: 3
+Nota 3: 5
+Suma: 12.0
+Promedio: 4.0`,
+        pasos: ['La alcancía empieza vacía.', 'Va a dar 3 vueltas.', 'Pide una nota.', 'La echa en la alcancía: lo que había más la nota nueva.', 'Al final muestra todo lo que juntó.', 'Divide entre 3 para sacar el promedio.'],
+      },
     },
     {
-      titulo: 'Con qué valor empezar',
-      html: `<p>Las sumas empiezan en <b>0</b> y los productos en <b>1</b>. Si un producto empezara en 0, el resultado siempre sería 0.</p>`,
-      ejemplo: { codigo: `n = 5
-suma = 0
-factorial = 1
-for i in range(1, n + 1):
-    suma += i
-    factorial *= i
-print("Suma:", suma)
-print("Factorial:", factorial)` },
+      titulo: '¿Empieza en 0 o en 1?',
+      html: `<p>Si vas a <b>sumar</b>, empieza en 0. Si vas a <b>multiplicar</b>, empieza en 1. ¿Por qué? Porque todo número multiplicado por 0 da 0, y te quedarías siempre en 0.</p>`,
+      ejemplo: {
+        codigo: `resultado = 1
+for i in range(1, 5):
+    resultado = resultado * i
+print("1 x 2 x 3 x 4 =", resultado)`,
+        salida: '1 x 2 x 3 x 4 = 24',
+        pasos: ['Va a multiplicar, así que empieza en 1.', 'Recorre 1, 2, 3 y 4.', 'Va multiplicando: 1, 2, 6, 24.', 'Muestra el resultado.'],
+      },
     },
     {
-      titulo: 'Terminar con un valor especial',
-      html: `<p>Cuando no sabes cuántos datos habrá, usa un valor que signifique "ya terminé", como 0. Se llama <b>centinela</b>.</p>`,
-      ejemplo: { codigo: `total = 0
-cantidad = 0
-venta = float(input("Venta (0 para terminar): "))
+      titulo: 'Parar cuando escriban 0',
+      html: `<p>En una tienda no sabes cuántas ventas habrá. Entonces te pones de acuerdo con la persona: "cuando termines, escribe 0". Ese 0 es la señal de parar.</p>`,
+      ejemplo: {
+        codigo: `total = 0
+venta = int(input("Venta (0 para terminar): "))
 while venta != 0:
-    total += venta
-    cantidad += 1
-    venta = float(input("Venta (0 para terminar): "))
-print("Total:", total)
-print("Ventas:", cantidad)`, entradas: ['15000', '8500', '0'] },
+    total = total + venta
+    venta = int(input("Venta (0 para terminar): "))
+print("Total:", total)`,
+        entradas: ['15000', '8000', '0'],
+        salida: `Venta (0 para terminar): 15000
+Venta (0 para terminar): 8000
+Venta (0 para terminar): 0
+Total: 23000`,
+        pasos: ['La alcancía empieza en 0.', 'Pide la primera venta.', 'Mientras no escriban 0, sigue.', 'Suma la venta.', 'Pide la siguiente y vuelve a la línea 3.', 'Cuando llega el 0 sale del ciclo y muestra el total.'],
+      },
     },
     {
-      titulo: 'Guardar el mayor',
-      html: `<p>Imagina que buscas a la persona más alta de una fila. Recuerdas a la más alta <b>hasta ahora</b> y la cambias cuando aparece otra que la supera. El primer dato es el mejor punto de partida.</p>`,
-      ejemplo: { codigo: `mayor = float(input("Nota 1: "))
-for i in range(2, 4):
-    nota = float(input(f"Nota {i}: "))
-    if nota > mayor:
-        mayor = nota
-print("Más alta:", mayor)`, entradas: ['3', '4.8', '4'] },
+      titulo: 'Encontrar el más grande',
+      html: `<p>¿Cómo encuentras a la persona más alta de una fila? Miras a la primera y dices "por ahora, es esta". Vas pasando, y si ves a alguien más alto, cambias de opinión. Al final te queda la más alta.</p>`,
+      ejemplo: {
+        codigo: `mayor = int(input("Número: "))
+for i in range(2):
+    n = int(input("Número: "))
+    if n > mayor:
+        mayor = n
+print("El más grande es", mayor)`,
+        entradas: ['4', '9', '6'],
+        salida: `Número: 4
+Número: 9
+Número: 6
+El más grande es 9`,
+        pasos: ['El primero es el más grande "por ahora".', 'Faltan 2 números.', 'Pide uno.', '¿Le gana al que tengo guardado?', 'Si le gana, lo cambia.', 'Muestra con cuál se quedó.'],
+      },
     },
   ],
   errores: [
-    { titulo: 'Reiniciar dentro del ciclo', explicacion: 'suma vuelve a 0 en cada vuelta, así que al final solo queda la última nota.', mal: 'for i in range(5):\n    suma = 0\n    suma += float(input("Nota: "))', bien: 'suma = 0\nfor i in range(5):\n    suma += float(input("Nota: "))' },
-    { titulo: 'Empezar un producto en 0', explicacion: 'Cualquier número por 0 es 0.', mal: 'factorial = 0\nfor i in range(1, 6):\n    factorial *= i', bien: 'factorial = 1\nfor i in range(1, 6):\n    factorial *= i' },
-    { titulo: 'Dividir entre cero al promediar', explicacion: 'Si no se registró ningún dato, cantidad vale 0 y la división falla.', mal: 'print("Promedio:", total / cantidad)', bien: 'if cantidad > 0:\n    print("Promedio:", total / cantidad)\nelse:\n    print("No hay datos")' },
+    { titulo: 'La suma me da solo el último número', explicacion: 'Pusiste suma = 0 adentro del ciclo, así que en cada vuelta vacías la alcancía. Va antes del ciclo.', mal: 'for i in range(5):\n    suma = 0\n    suma = suma + float(input("Nota: "))', bien: 'suma = 0\nfor i in range(5):\n    suma = suma + float(input("Nota: "))' },
+    { titulo: 'Multiplico y siempre da 0', explicacion: 'Empezaste en 0, y cualquier cosa por 0 da 0. Para multiplicar, empieza en 1.', mal: 'resultado = 0\nfor i in range(1, 6):\n    resultado = resultado * i', bien: 'resultado = 1\nfor i in range(1, 6):\n    resultado = resultado * i' },
+    { titulo: 'Me muestra el total muchas veces', explicacion: 'El print quedó adentro del ciclo. Quítale los espacios del comienzo para que se haga una sola vez, al final.', mal: 'suma = 0\nfor i in range(1, 6):\n    suma = suma + i\n    print("Total:", suma)', bien: 'suma = 0\nfor i in range(1, 6):\n    suma = suma + i\nprint("Total:", suma)' },
   ],
+  enCorto: ['Contador: suma de uno en uno. Acumulador: va juntando valores.', 'Se crean <b>antes</b> del ciclo y se muestran <b>después</b>.', 'Para sumar empieza en 0. Para multiplicar empieza en 1.'],
   ejercicios: [
     {
       id: 'acumuladores-suma', titulo: 'Sumar del 1 al N', dificultad: 1,
@@ -71,7 +98,7 @@ print("Más alta:", mayor)`, entradas: ['3', '4.8', '4'] },
       pistas: ['Crea <code>suma = 0</code> antes del ciclo.', 'En cada vuelta: <code>suma += i</code>.'],
       inicial: 'n = int(input("N: "))\n',
       solucion: 'n = int(input("N: "))\nsuma = 0\nfor i in range(1, n + 1):\n    suma += i\nprint("Suma:", suma)',
-      explicacion: 'El print() va sin sangría, para mostrar solo el resultado final y no el de cada vuelta.',
+      explicacion: 'El print va afuera del ciclo, sin espacios al comienzo, para que salga solo el resultado final.',
       requiere: [{ patron: '\\b(for|while)\\b', mensaje: 'Usa un ciclo.' }],
       casos: [{ entradas: ['5'], salida: 'Suma: 15' }, { entradas: ['100'], salida: 'Suma: 5050' }],
     },
@@ -88,17 +115,17 @@ print("Más alta:", mayor)`, entradas: ['3', '4.8', '4'] },
     {
       id: 'acumuladores-ventas', titulo: 'Ventas del día', dificultad: 3,
       enunciado: '<p>Pide el valor de cada venta hasta que escriban 0. Muestra el total vendido y la cantidad de ventas. El 0 no cuenta como venta.</p>',
-      pistas: ['No sabes cuántas ventas habrá: usa <code>while</code>.', 'Necesitas un acumulador y un contador.', 'Pide una venta antes del ciclo y la siguiente al final de cada vuelta.'],
+      pistas: ['No sabes cuántas ventas habrá: usa <code>while</code>.', 'Necesitas dos cajas: una alcancía para el total y un contador para las ventas.', 'Pide una venta antes del ciclo y la siguiente al final de cada vuelta.'],
       inicial: 'total = 0\ncantidad = 0\n',
       solucion: 'total = 0\ncantidad = 0\nventa = float(input("Venta (0 para terminar): "))\nwhile venta != 0:\n    total += venta\n    cantidad += 1\n    venta = float(input("Venta (0 para terminar): "))\nprint("Total:", total)\nprint("Ventas:", cantidad)',
-      explicacion: 'Cuando llega el 0, la condición es falsa antes de sumar o contar, así que el centinela no altera los resultados.',
+      explicacion: 'Cuando llega el 0, el while para antes de sumar y de contar. Por eso el 0 no aparece como una venta.',
       requiere: [{ patron: '\\bwhile\\b', mensaje: 'Usa un ciclo while.' }],
       casos: [{ entradas: ['15000', '32000', '8500', '0'], salida: 'Total: 55500.0\nVentas: 3' }, { entradas: ['0'], salida: 'Total: 0\nVentas: 0' }],
     },
     {
       id: 'acumuladores-ficha', titulo: 'Estadísticas del grupo', dificultad: 4,
       enunciado: '<p>Pide la cantidad de aprendices y luego la nota de cada uno. Muestra cuántos aprobaron (3.0 o más), cuántos reprobaron, el promedio redondeado a 2 decimales y la nota más alta.</p>',
-      pistas: ['Son dos contadores, un acumulador y un mayor.', 'Las notas nunca son negativas, así que el mayor puede empezar en 0.', 'El promedio se calcula después del ciclo: <code>round(suma / cantidad, 2)</code>.'],
+      pistas: ['Necesitas cuatro cajas: aprobados, reprobados, suma y la nota más alta.', 'Las notas nunca son negativas, así que el mayor puede empezar en 0.', 'El promedio se calcula después del ciclo: <code>round(suma / cantidad, 2)</code>.'],
       inicial: 'cantidad = int(input("Cantidad de aprendices: "))\n',
       solucion: 'cantidad = int(input("Cantidad de aprendices: "))\naprobados = 0\nreprobados = 0\nsuma = 0\nmayor = 0\nfor i in range(1, cantidad + 1):\n    nota = float(input(f"Nota {i}: "))\n    suma += nota\n    if nota >= 3:\n        aprobados += 1\n    else:\n        reprobados += 1\n    if nota > mayor:\n        mayor = nota\nprint("Aprobados:", aprobados)\nprint("Reprobados:", reprobados)\nprint("Promedio:", round(suma / cantidad, 2))\nprint("Más alta:", mayor)',
       explicacion: 'Un solo ciclo resuelve las cuatro preguntas. Contar y buscar el mayor son decisiones independientes, por eso son dos if separados.',

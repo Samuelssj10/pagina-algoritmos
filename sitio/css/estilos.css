@@ -139,10 +139,26 @@ summary { cursor: pointer; font-weight: 600; padding: .7rem 0; }
 .veredicto { margin-top: 1rem; padding: .8rem 1rem; border-radius: 8px; }
 .veredicto p { margin: .3rem 0 0; }
 .veredicto.ok { background: var(--suave); }
-.veredicto.mal { background: var(--mal-fondo); }
+.veredicto.mal { background: var(--nota); } /* amarillo y no rojo: fallar es parte de aprender */
 #menu .proyecto b { font-weight: inherit; }
 .ruta .proyecto a { background: var(--panel); }
 .lectura h3 { font-size: 1.05rem; margin: 1.6rem 0 .2rem; }
+.ejemplo { margin: 1rem 0; }
+.ejemplo h3 { margin: 1rem 0 0; font-size: .95rem; }
+.pantalla { white-space: pre-wrap; border-left: 4px solid var(--acento); }
+.lineas { padding-left: 1.6rem; margin: 0 0 1rem; }
+.lectura .lineas li { margin: .7rem 0; }
+.lineas li::marker { color: var(--tenue); font-weight: 600; }
+.lineas li > code { display: inline-block; max-width: 100%; overflow-x: auto; vertical-align: bottom; white-space: pre; }
+.lineas li > span { display: block; }
+.en-corto { margin-top: 2rem; padding: .1rem 1.4rem .5rem; border-radius: 12px; background: var(--suave); }
+.en-corto h2 { margin-top: 1rem; }
+.en-corto code { background: var(--fondo); }
+.guia-uso li { margin: .6rem 0; }
+.palabras { margin: 0; }
+.palabras div { padding: .7rem 0; border-bottom: 1px solid var(--borde); }
+.palabras dt { font-weight: 700; }
+.palabras dd { margin: .1rem 0 0; }
 .guia { padding-left: 1.4rem; }
 .guia li { margin: .7rem 0; }
 .guia label { display: flex; gap: .7rem; align-items: start; cursor: pointer; }
@@ -171,7 +187,7 @@ summary { cursor: pointer; font-weight: 600; padding: .7rem 0; }
 @media (max-width: 52rem) {
   #abrir-menu { display: grid; margin-left: -.5rem; }
   .secciones a { display: none; }
-  .secciones .solo-celular { display: block; }
+  .secciones .solo-celular, .secciones .siempre { display: block; }
   .marco { grid-template-columns: minmax(0, 1fr); }
   #menu { display: none; position: fixed; inset: 3.5rem 0 0; height: auto; z-index: 15; border: 0; }
   .menu-abierto #menu { display: block; }

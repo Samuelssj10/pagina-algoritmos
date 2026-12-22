@@ -3,17 +3,19 @@
 
 const NUMERO = /^[-+]?\d+(\.\d+)?(e[-+]?\d+)?$/i;
 
-/** Ignora líneas vacías, espacios repetidos y mayúsculas. */
+/** Ignora líneas vacías, espacios repetidos, mayúsculas y tildes. */
 export function normalizar(texto) {
   return texto
-    .normalize('NFC')
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
     .split('\n')
     .map((l) => l.trim().replace(/\s+/g, ' ').toLowerCase())
     .filter(Boolean);
 }
 
-// Separa números pegados a símbolos: "$20.0" -> "$", "20.0"
-const trozos = (linea) => linea.match(/\d+(?:\.\d+)?(?:e[-+]?\d+)?|[^\s\d]+/gi) ?? [];
+// Separa números, palabras y símbolos, para que "Total:-5" y "Total: -5" sean iguales.
+// Los signos de puntuación no cuentan: a quien empieza no se le corrige la ortografía.
+const trozos = (linea) => linea.match(/\d+(?:\.\d+)?(?:e[-+]?\d+)?|\p{L}+|[^\s\d\p{L}]/giu)?.filter((t) => !/^[:;,.!¡?¿"']$/.test(t)) ?? [];
 
 function lineasIguales(a, b) {
   if (a === b) return true;
@@ -34,6 +36,23 @@ export function salidaCorrecta(obtenida, esperada) {
   const a = normalizar(obtenida);
   const b = normalizar(esperada);
   return a.length === b.length && a.every((l, i) => lineasIguales(l, b[i]));
+}
+
+const numeros = (lineas) => lineas.flatMap(trozos).filter((t) => NUMERO.test(t)).map(Number);
+
+/** Dice con palabras sencillas en qué se diferencia la salida. */
+export function diagnosticar(obtenida, esperada) {
+  const a = normalizar(obtenida);
+  const b = normalizar(esperada);
+  if (!a.length) return 'Tu programa no mostró nada. ¿Te faltó un print()?';
+  const [x, y] = [numeros(a), numeros(b)];
+  const mismosNumeros = x.length > 0 && x.length === y.length && x.every((n, i) => Math.abs(n - y[i]) <= 1e-6 * Math.max(1, Math.abs(n)));
+  if (mismosNumeros && a.length === b.length) return '¡Tus números están bien! Solo cambia el texto que los acompaña. Escríbelo igual que en "Lo que debía salir".';
+  if (mismosNumeros) return '¡Tus números están bien! Fíjate en qué va en cada línea: cada print() empieza una línea nueva.';
+  const i = b.findIndex((l, n) => a[n] === undefined || !lineasIguales(a[n], l));
+  if (i === -1) return 'Vas bien, pero tu programa muestra líneas de más. Mira cuáles sobran al final.';
+  if (a[i] === undefined) return `Lo que mostraste está bien, pero falta algo: debían salir ${b.length} ${b.length === 1 ? 'línea' : 'líneas'} y salieron ${a.length}.`;
+  return b.length > 1 ? `Compara la línea ${i + 1}: ahí empieza la diferencia.` : 'Compara lo que debía salir con lo que salió. Haz la cuenta a mano con esos datos y mira en qué paso cambia.';
 }
 
 /** Quita comentarios y el contenido de los textos, para buscar instrucciones reales. */

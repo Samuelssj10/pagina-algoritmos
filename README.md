@@ -6,6 +6,7 @@ Página para estudiar y practicar lógica de programación con Python, pensada p
 
 - **16 temas** en orden: 12 de clase (de `print()` a los ciclos anidados) y 4 avanzados (listas, diccionarios, funciones y manejo de errores).
 - **80 ejercicios** con pistas, corrección automática y solución explicada, que se habilita después del primer intento.
+- **Pensada para empezar de cero:** cada ejemplo muestra lo que sale en pantalla y explica qué hace cada línea. Incluye una guía de uso y un diccionario de palabras.
 - **5 proyectos guiados** al terminar ciertos temas: los pasos orientan con preguntas, sin dar el código.
 - **Práctica libre** con 17 ejercicios de código y 22 retos de lógica.
 - **Laboratorio** con Python real, entrada de datos, errores explicados en español y límite de 5 segundos para los bucles infinitos.

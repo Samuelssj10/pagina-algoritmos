@@ -1,61 +1,80 @@
 export default {
   id: 'manejo-errores',
-  titulo: 'Manejo de errores',
-  resumen: 'Evitar que el programa se cierre cuando algo sale mal.',
+  titulo: 'Que el programa no se caiga',
+  resumen: 'Manejar errores para que el programa siga cuando algo sale mal.',
   avanzado: true,
   teoria: [
     {
-      titulo: 'Una red de seguridad',
-      html: `<p>Si pides una edad y escriben "veinte", <code>int()</code> falla y el programa se cierra. Con <code>try</code> y <code>except</code> pones una red, como en el circo: <b>intenta</b> esto y, <b>si falla</b>, haz esto otro.</p>`,
-      ejemplo: { codigo: `try:
+      titulo: 'Una malla de seguridad',
+      html: `<p>Pides la edad, alguien escribe "veinte" y tu programa se cierra. Qué rabia. Con <code>try</code> y <code>except</code> le pones una malla debajo, como la de los trapecistas: si algo falla, cae en la malla y el programa sigue.</p>
+<ul><li><code>try</code> significa <b>intenta</b> esto.</li><li><code>except</code> significa <b>si falla</b>, haz esto otro.</li></ul>`,
+      ejemplo: {
+        codigo: `try:
     edad = int(input("Edad: "))
-    print("El próximo año:", edad + 1)
+    print("El otro año tendrás", edad + 1)
 except ValueError:
-    print("Eso no es un número entero")`, entradas: ['veinte'] },
-      despues: '<p>Cuando una línea del <code>try</code> falla, las siguientes se saltan y Python va directo al <code>except</code>.</p>',
+    print("Escríbela con números, por favor")`,
+        entradas: ['veinte'],
+        salida: `Edad: veinte
+Escríbela con números, por favor`,
+        pasos: ['Intenta lo que sigue.', 'Con "veinte" falla aquí, porque no se puede convertir en número.', 'Como falló antes, se salta esta línea.', 'Cae en la malla. <code>ValueError</code> es el nombre del error "ese dato no sirve".', 'Muestra un mensaje amable en vez de cerrarse.'],
+      },
     },
     {
-      titulo: 'Cada error tiene nombre',
-      html: `<table><tr><th>Error</th><th>Cuándo ocurre</th></tr><tr><td><code>ValueError</code></td><td>Convertir un texto que no es número</td></tr><tr><td><code>ZeroDivisionError</code></td><td>Dividir entre cero</td></tr><tr><td><code>IndexError</code></td><td>Posición que no existe en una lista</td></tr><tr><td><code>KeyError</code></td><td>Clave que no existe en un diccionario</td></tr></table>
-<p>Puedes poner varios <code>except</code>, uno por cada problema que esperas.</p>`,
-      ejemplo: { codigo: `try:
-    a = int(input("Dividendo: "))
-    b = int(input("Divisor: "))
-    print("Resultado:", a / b)
+      titulo: 'Los errores tienen nombre',
+      html: `<p>No tienes que aprendértelos. Cuando un programa falla, Python te dice cuál fue. Estos son los más comunes:</p>
+<table><tr><th>Nombre</th><th>Qué pasó</th></tr><tr><td><code>ValueError</code></td><td>Escribieron letras donde iba un número</td></tr><tr><td><code>ZeroDivisionError</code></td><td>Se dividió entre cero</td></tr><tr><td><code>IndexError</code></td><td>Ese puesto de la lista no existe</td></tr><tr><td><code>KeyError</code></td><td>Ese nombre no está en el diccionario</td></tr></table>
+<p>Puedes poner una malla para cada uno:</p>`,
+      ejemplo: {
+        codigo: `try:
+    dulces = int(input("Dulces: "))
+    ninos = int(input("Niños: "))
+    print("A cada uno:", dulces // ninos)
 except ValueError:
-    print("Escribe solo números")
+    print("Solo números, por favor")
 except ZeroDivisionError:
-    print("No se puede dividir entre cero")`, entradas: ['8', '0'] },
+    print("No hay niños para repartir")`,
+        entradas: ['8', '0'],
+        salida: `Dulces: 8
+Niños: 0
+No hay niños para repartir`,
+        pasos: ['Intenta todo esto.', 'Pide los dulces.', 'Pide los niños. Escribieron 0.', 'Falla: no se puede repartir entre cero.', 'Esta malla es para letras. No es el caso.', 'Se la salta.', 'Esta sí es: división entre cero.', 'Muestra el mensaje que corresponde.'],
+      },
     },
     {
-      titulo: 'Preguntar hasta que esté bien',
-      html: `<p>Une la red con un ciclo y tendrás una entrada de datos a prueba de equivocaciones. El <code>break</code> solo se alcanza si la conversión funcionó.</p>`,
-      ejemplo: { codigo: `while True:
+      titulo: 'Insistir hasta que lo escriban bien',
+      html: `<p>Junta la malla con un ciclo y tendrás un programa muy paciente: pregunta una y otra vez hasta recibir un número.</p>`,
+      ejemplo: {
+        codigo: `while True:
     try:
         cantidad = int(input("Cantidad: "))
         break
     except ValueError:
-        print("Intenta de nuevo")
-print("Cantidad guardada:", cantidad)`, entradas: ['x', '5'] },
-    },
-    {
-      titulo: '¿if o try?',
-      html: `<p>Si puedes revisar antes con una pregunta sencilla, como si el divisor es 0, usa <code>if</code>. Usa <code>try</code> cuando la forma más clara de saber si algo funciona es intentarlo, como convertir un texto en número.</p>`,
+        print("Prueba otra vez")
+print("Guardé:", cantidad)`,
+        entradas: ['x', '5'],
+        salida: `Cantidad: x
+Prueba otra vez
+Cantidad: 5
+Guardé: 5`,
+        pasos: ['Repite hasta que haya un <code>break</code>.', 'Intenta…', '…pedir un número.', 'Si llegó hasta aquí, todo salió bien: sale del ciclo.', 'Si falló, cae aquí…', '…avisa y vuelve a empezar.', 'Ya tiene un número de verdad.'],
+      },
     },
   ],
   errores: [
-    { titulo: 'except sin nombre', explicacion: 'Atrapa todo, hasta tus errores de escritura, y te oculta el verdadero problema. Nombra el error que esperas.', mal: 'try:\n    n = int(input("N: "))\n    prin(n)\nexcept:\n    print("No es un número")', bien: 'try:\n    n = int(input("N: "))\n    print(n)\nexcept ValueError:\n    print("No es un número")' },
-    { titulo: 'La conversión quedó fuera del try', explicacion: 'La red solo protege lo que está dentro de ella.', mal: 'n = int(input("N: "))\ntry:\n    print(n + 1)\nexcept ValueError:\n    print("No es un número")', bien: 'try:\n    n = int(input("N: "))\n    print(n + 1)\nexcept ValueError:\n    print("No es un número")' },
-    { titulo: 'Callar el error con pass', explicacion: 'El programa sigue como si nada y falla más adelante, donde cuesta más entenderlo.', mal: 'try:\n    n = int(input("N: "))\nexcept ValueError:\n    pass\nprint(n)', bien: 'try:\n    n = int(input("N: "))\nexcept ValueError:\n    print("Usaré 0")\n    n = 0\nprint(n)' },
+    { titulo: 'La malla no me sirvió', explicacion: 'Lo que falla está arriba, por fuera del try. La malla solo protege lo que está adentro.', mal: 'n = int(input("Número: "))\ntry:\n    print(n + 1)\nexcept ValueError:\n    print("No es un número")', bien: 'try:\n    n = int(input("Número: "))\n    print(n + 1)\nexcept ValueError:\n    print("No es un número")' },
+    { titulo: 'Escribí except solo, sin nombre', explicacion: 'Así atrapa cualquier error, hasta los tuyos al escribir. En el ejemplo, prin está mal escrito, pero el programa le echa la culpa a la persona. Ponle el nombre del error.', mal: 'try:\n    n = int(input("Número: "))\n    prin(n)\nexcept:\n    print("No es un número")', bien: 'try:\n    n = int(input("Número: "))\n    print(n)\nexcept ValueError:\n    print("No es un número")' },
+    { titulo: 'Usé la variable después de que falló', explicacion: 'Si la conversión falló, n nunca se creó. Dale un valor también en el except.', mal: 'try:\n    n = int(input("Número: "))\nexcept ValueError:\n    print("No sirve")\nprint(n)', bien: 'try:\n    n = int(input("Número: "))\nexcept ValueError:\n    print("No sirve, uso 0")\n    n = 0\nprint(n)' },
   ],
+  enCorto: ['<code>try</code>: intenta. <code>except</code>: si falla, haz esto.', 'Pon adentro del <code>try</code> lo que puede fallar.', 'Escribe el nombre del error: <code>except ValueError:</code>'],
   ejercicios: [
     {
       id: 'errores-doble', titulo: 'El doble, sin caídas', dificultad: 2,
       enunciado: '<p>Pide un número entero y muestra <code>Doble:</code> con el resultado. Si no es un entero, muestra <code>Dato no válido</code>.</p>',
-      pistas: ['La conversión con <code>int()</code> debe estar dentro del <code>try</code>.', 'El error que produce <code>int("hola")</code> es <code>ValueError</code>.'],
+      pistas: ['Lo que puede fallar es el <code>int()</code>. Ponlo adentro del <code>try</code>.', 'El error que produce <code>int("hola")</code> es <code>ValueError</code>.'],
       inicial: 'n = int(input("Número: "))\nprint("Doble:", n * 2)\n',
       solucion: 'try:\n    n = int(input("Número: "))\n    print("Doble:", n * 2)\nexcept ValueError:\n    print("Dato no válido")',
-      explicacion: 'Si la conversión falla, el print() del resultado se salta y se ejecuta el except.',
+      explicacion: 'Si no es un número, Python se salta el resto del try y va directo al except.',
       requiere: [{ patron: '\\btry\\b', mensaje: 'Usa try y except.' }],
       casos: [{ entradas: ['hola'], salida: 'Dato no válido' }, { entradas: ['21'], salida: 'Doble: 42' }],
     },
@@ -72,7 +91,7 @@ print("Cantidad guardada:", cantidad)`, entradas: ['x', '5'] },
     {
       id: 'errores-insistir', titulo: 'Insistir hasta lograrlo', dificultad: 3,
       enunciado: '<p>Pide una edad hasta que escriban un entero. Por cada error muestra <code>Intenta de nuevo</code>. Al final muestra <code>Edad:</code> con el valor.</p>',
-      pistas: ['Usa <code>while True</code> con el <code>try</code> adentro.', 'Pon <code>break</code> justo después de la conversión.'],
+      pistas: ['Usa <code>while True</code> con el <code>try</code> adentro.', 'Pon <code>break</code> justo debajo del <code>int(input())</code>.'],
       inicial: '# Escribe tu programa aquí\n',
       solucion: 'while True:\n    try:\n        edad = int(input("Edad: "))\n        break\n    except ValueError:\n        print("Intenta de nuevo")\nprint("Edad:", edad)',
       explicacion: 'Si int() falla, nunca se llega al break y el ciclo da otra vuelta.',
@@ -82,7 +101,7 @@ print("Cantidad guardada:", cantidad)`, entradas: ['x', '5'] },
     {
       id: 'errores-sumar-validos', titulo: 'Sumar solo lo que sirve', dificultad: 4,
       enunciado: '<p>Lee datos hasta que escriban <code>fin</code>. Suma los que sean enteros y cuenta los que no. Muestra <code>Suma:</code> y <code>Ignorados:</code>.</p>',
-      pistas: ['Lee como texto y compara con <code>fin</code> antes de convertir.', 'Dentro del <code>try</code>: <code>suma += int(dato)</code>. En el <code>except</code>: aumenta el contador.'],
+      pistas: ['Primero pide el dato como texto y mira si es <code>fin</code>. Conviértelo después.', 'Dentro del <code>try</code>: <code>suma += int(dato)</code>. En el <code>except</code>: aumenta el contador.'],
       inicial: 'suma = 0\nignorados = 0\n',
       solucion: 'suma = 0\nignorados = 0\ndato = input("Dato: ")\nwhile dato != "fin":\n    try:\n        suma += int(dato)\n    except ValueError:\n        ignorados += 1\n    dato = input("Dato: ")\nprint("Suma:", suma)\nprint("Ignorados:", ignorados)',
       explicacion: 'El try está dentro del ciclo. Si estuviera por fuera, el primer dato malo terminaría toda la lectura.',
@@ -95,7 +114,7 @@ print("Cantidad guardada:", cantidad)`, entradas: ['x', '5'] },
       pistas: ['Dentro de la función: <code>while True</code>, <code>try</code> y un <code>if</code>.', 'Cuando la nota sea correcta, <code>return nota</code> termina el ciclo y la función.'],
       inicial: '# Escribe tu programa aquí\n',
       solucion: 'def pedir_nota():\n    while True:\n        try:\n            nota = float(input("Nota: "))\n            if 0 <= nota <= 5:\n                return nota\n            print("Fuera de rango")\n        except ValueError:\n            print("No es un número")\n\n\na = pedir_nota()\nb = pedir_nota()\nprint("Promedio:", (a + b) / 2)',
-      explicacion: 'Reúne casi toda la ruta: función, ciclo, condicional y manejo de errores. El programa principal queda en tres líneas.',
+      explicacion: 'Aquí usaste casi todo lo que aprendiste. ¡Mira hasta dónde llegaste!',
       requiere: [{ patron: 'def\\s+pedir_nota\\s*\\(', mensaje: 'Define la función pedir_nota.' }, { patron: '\\btry\\b', mensaje: 'Usa try y except.' }],
       casos: [{ entradas: ['4', '3'], salida: 'Promedio: 3.5' }, { entradas: ['hola', '9', '5', '-1', '4'], salida: 'No es un número\nFuera de rango\nFuera de rango\nPromedio: 4.5' }],
     },

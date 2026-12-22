@@ -5,43 +5,57 @@ export default {
   avanzado: true,
   teoria: [
     {
-      titulo: 'Un casillero numerado',
-      html: `<p>Hasta ahora, para guardar cinco notas necesitabas cinco variables. Una <b>lista</b> es un casillero: un solo nombre y muchos espacios numerados. La numeración empieza en <b>0</b>.</p>`,
-      ejemplo: { codigo: `notas = [4.5, 3.0, 5.0]
+      titulo: 'Muchos datos en una sola variable',
+      html: `<p>¿Y si tienes 30 notas? No vas a crear 30 variables. Una <b>lista</b> es como un casillero: un solo mueble con muchos puestos en fila.</p>
+<p>Se escribe con corchetes <code>[ ]</code> y los datos separados por comas. Ojo con esto: los puestos se cuentan <b>desde 0</b>, no desde 1.</p>`,
+      ejemplo: {
+        codigo: `notas = [4.5, 3.0, 5.0]
 print(notas[0])
 print(notas[2])
-print("Hay", len(notas), "notas")` },
-      despues: '<p>La última posición es siempre <code>len(lista) - 1</code>. También puedes escribir <code>notas[-1]</code>.</p>',
+print("Hay", len(notas), "notas")`,
+        salida: `4.5
+5.0
+Hay 3 notas`,
+        pasos: ['Guarda tres notas: en el puesto 0, en el 1 y en el 2.', 'Muestra la del puesto 0, que es la primera.', 'Muestra la del puesto 2, que es la última.', '<code>len</code> cuenta cuántas hay.'],
+      },
     },
     {
-      titulo: 'Agregar y cambiar',
-      html: `<p><code>append()</code> agrega al final. Para cambiar un espacio, asígnale un valor nuevo. Una lista vacía se crea con <code>[]</code>.</p>`,
-      ejemplo: { codigo: `compras = []
-compras.append("arroz")
-compras.append("leche")
-compras[0] = "pasta"
-print(compras)` },
+      titulo: 'Agregar cosas a la lista',
+      html: `<p>Es como la lista del mercado: empieza vacía y vas anotando. <code>append</code> quiere decir "agrega esto al final".</p>`,
+      ejemplo: {
+        codigo: `mercado = []
+mercado.append("arroz")
+mercado.append("leche")
+print(mercado)`,
+        salida: `['arroz', 'leche']`,
+        pasos: ['Una lista vacía.', 'Anota arroz.', 'Anota leche, después del arroz.', 'Muestra la lista completa.'],
+      },
     },
     {
-      titulo: 'Recorrer una lista',
-      html: `<p>El <code>for</code> puede tomar los elementos directamente, sin <code>range()</code>. En cada vuelta la variable vale el siguiente elemento.</p>`,
-      ejemplo: { codigo: `notas = [4.5, 2.0, 3.5]
+      titulo: 'Pasar por todos, uno por uno',
+      html: `<p>El <code>for</code> también sirve para recorrer una lista. No necesitas <code>range</code>: en cada vuelta, la variable vale el siguiente dato.</p>`,
+      ejemplo: {
+        codigo: `notas = [4.0, 2.0, 3.0]
 suma = 0
 for nota in notas:
-    suma += nota
-print("Promedio:", round(suma / len(notas), 2))` },
+    suma = suma + nota
+print("Promedio:", suma / len(notas))`,
+        salida: 'Promedio: 3.0',
+        pasos: ['Tres notas.', 'La alcancía vacía.', '<code>nota</code> va a valer 4.0, después 2.0 y después 3.0.', 'Suma cada una.', 'Divide entre la cantidad de notas que haya.'],
+      },
     },
     {
-      titulo: 'Preguntas rápidas',
-      html: `<table><tr><th>Escribes</th><th>Obtienes</th></tr><tr><td><code>sum(notas)</code></td><td>La suma</td></tr><tr><td><code>max(notas)</code> y <code>min(notas)</code></td><td>El mayor y el menor</td></tr><tr><td><code>5.0 in notas</code></td><td>True si está</td></tr><tr><td><code>sorted(notas)</code></td><td>Una copia ordenada</td></tr></table>
-<p>Ya sabes hacer casi todo eso con acumuladores. Ahora entiendes qué hacen por dentro.</p>`,
+      titulo: 'Atajos que trae Python',
+      html: `<table><tr><th>Escribes</th><th>Te dice</th></tr><tr><td><code>sum(notas)</code></td><td>Cuánto suman</td></tr><tr><td><code>max(notas)</code></td><td>Cuál es la más grande</td></tr><tr><td><code>min(notas)</code></td><td>Cuál es la más pequeña</td></tr><tr><td><code>5.0 in notas</code></td><td>Si está o no está</td></tr><tr><td><code>notas[-1]</code></td><td>La última</td></tr></table>
+<p>Tú ya sabes hacer varias de estas cosas con un ciclo. Esto solo es más corto. Y para cambiar un dato, guarda otro en su puesto: <code>notas[0] = 4.0</code>.</p>`,
     },
   ],
   errores: [
-    { titulo: 'Pedir una posición que no existe', explicacion: 'Una lista de 3 elementos tiene las posiciones 0, 1 y 2.', mal: 'notas = [4, 3, 5]\nprint(notas[3])', bien: 'notas = [4, 3, 5]\nprint(notas[2])' },
-    { titulo: 'Guardar el resultado de append()', explicacion: 'append() modifica la lista y no devuelve nada. Al asignarlo, la variable queda en None.', mal: 'notas = notas.append(5)', bien: 'notas.append(5)' },
-    { titulo: 'Crear la lista dentro del ciclo', explicacion: 'Se vacía en cada vuelta y solo queda el último dato. Es el mismo error de los acumuladores.', mal: 'for i in range(3):\n    notas = []\n    notas.append(i)', bien: 'notas = []\nfor i in range(3):\n    notas.append(i)' },
+    { titulo: 'Pedí un puesto que no existe', explicacion: 'Si hay 3 datos, los puestos son 0, 1 y 2. El 3 no existe. El último siempre es la cantidad menos 1.', mal: 'notas = [4, 3, 5]\nprint(notas[3])', bien: 'notas = [4, 3, 5]\nprint(notas[2])' },
+    { titulo: 'Mi lista desapareció después del append', explicacion: 'append cambia la lista directamente, y no devuelve nada. Si escribes notas = …, estás guardando "nada" encima de tu lista.', mal: 'notas = [4, 3]\nnotas = notas.append(5)', bien: 'notas = [4, 3]\nnotas.append(5)' },
+    { titulo: 'En la lista solo queda el último dato', explicacion: 'Creaste la lista adentro del ciclo, así que en cada vuelta empieza vacía. Créala antes.', mal: 'for i in range(3):\n    nombres = []\n    nombres.append(input("Nombre: "))', bien: 'nombres = []\nfor i in range(3):\n    nombres.append(input("Nombre: "))' },
   ],
+  enCorto: ['Una lista guarda muchos datos en orden: <code>[4, 3, 5]</code>.', 'Los puestos se cuentan desde 0.', '<code>append</code> agrega al final. <code>for nota in notas</code> pasa por todos.'],
   ejercicios: [
     {
       id: 'listas-extremos', titulo: 'El primero y el último', dificultad: 2,
@@ -68,7 +82,7 @@ print("Promedio:", round(suma / len(notas), 2))` },
       pistas: ['Lee con <code>while</code> y guarda con <code>append()</code>.', 'Recorre las posiciones hacia atrás: <code>range(len(palabras) - 1, -1, -1)</code>.', 'También puedes usar <code>reversed(palabras)</code>.'],
       inicial: 'palabras = []\n',
       solucion: 'palabras = []\npalabra = input("Palabra: ")\nwhile palabra != "fin":\n    palabras.append(palabra)\n    palabra = input("Palabra: ")\nfor i in range(len(palabras) - 1, -1, -1):\n    print(palabras[i])',
-      explicacion: 'range() empieza en la última posición y termina antes de -1, es decir, en 0.',
+      explicacion: 'range empieza en el último puesto y va bajando de 1 en 1 hasta el puesto 0.',
       casos: [{ entradas: ['uno', 'dos', 'tres', 'fin'], salida: 'tres\ndos\nuno' }, { entradas: ['sol', 'fin'], salida: 'sol' }],
     },
     {
@@ -77,7 +91,7 @@ print("Promedio:", round(suma / len(notas), 2))` },
       pistas: ['<code>nombre in invitados</code> responde si ya está.', 'Pregunta antes de agregar.'],
       inicial: 'invitados = []\n',
       solucion: 'invitados = []\nfor i in range(5):\n    nombre = input("Nombre: ")\n    if nombre in invitados:\n        print("Repetido:", nombre)\n    else:\n        invitados.append(nombre)\nprint("Invitados:", len(invitados))',
-      explicacion: 'in recorre la lista por ti. Es la misma búsqueda con bandera que ya aprendiste, en una palabra.',
+      explicacion: 'in busca en toda la lista por ti. Es lo mismo que hacías con una bandera, pero en una palabra.',
       casos: [{ entradas: ['Ana', 'Luis', 'Ana', 'Eva', 'Luis'], salida: 'Repetido: Ana\nRepetido: Luis\nInvitados: 3' }, { entradas: ['a', 'b', 'c', 'd', 'e'], salida: 'Invitados: 5' }],
     },
     {
@@ -86,7 +100,7 @@ print("Promedio:", round(suma / len(notas), 2))` },
       pistas: ['Guarda dos valores: el primero y el segundo.', 'Compara los dos primeros puntajes para saber cuál empieza en cada lugar.', 'Si uno nuevo supera al primero, el que era primero pasa a ser segundo.'],
       inicial: 'cantidad = int(input("Cantidad: "))\npuntajes = []\n',
       solucion: 'cantidad = int(input("Cantidad: "))\npuntajes = []\nfor i in range(cantidad):\n    puntajes.append(int(input("Puntaje: ")))\n\nif puntajes[0] > puntajes[1]:\n    primero = puntajes[0]\n    segundo = puntajes[1]\nelse:\n    primero = puntajes[1]\n    segundo = puntajes[0]\n\nfor i in range(2, cantidad):\n    if puntajes[i] > primero:\n        segundo = primero\n        primero = puntajes[i]\n    elif puntajes[i] > segundo:\n        segundo = puntajes[i]\n\nprint("Primero:", primero)\nprint("Segundo:", segundo)',
-      explicacion: 'Un puntaje nuevo puede quedar primero, segundo o en ninguno. El orden de las dos asignaciones importa: primero se baja al anterior y luego se guarda el nuevo.',
+      explicacion: 'Si llega uno mejor, el que iba primero baja a segundo. Fíjate en el orden: primero se baja el viejo y después se guarda el nuevo, o lo perderías.',
       requiere: [{ patron: '\\bsort(ed)?\\s*\\(', prohibido: true, mensaje: 'Resuélvelo sin sort() ni sorted().' }],
       casos: [{ entradas: ['4', '50', '90', '70', '80'], salida: 'Primero: 90\nSegundo: 80' }, { entradas: ['2', '10', '5'], salida: 'Primero: 10\nSegundo: 5' }, { entradas: ['3', '-5', '-9', '-1'], salida: 'Primero: -1\nSegundo: -5' }],
     },

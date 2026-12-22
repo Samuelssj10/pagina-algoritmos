@@ -5,51 +5,61 @@ export default {
   avanzado: true,
   teoria: [
     {
-      titulo: 'Una máquina con entrada y salida',
-      html: `<p>Una licuadora recibe fruta y entrega jugo, sin que pienses en el motor cada vez. Una <b>función</b> es igual: recibe datos (<b>parámetros</b>), hace su trabajo y entrega un resultado con <code>return</code>. Ya usabas funciones hechas por otros: <code>print()</code>, <code>len()</code>, <code>round()</code>.</p>`,
-      ejemplo: { codigo: `def calcular_iva(precio):
-    return precio * 19 / 100
+      titulo: 'Crear tus propias instrucciones',
+      html: `<p>Ya usas instrucciones que otros hicieron: <code>print</code>, <code>round</code>, <code>len</code>. Ahora vas a crear las tuyas. A eso se le llama <b>función</b>.</p>
+<p>Es como una máquina de jugos: le metes fruta, hace su trabajo y te entrega el jugo. La armas una sola vez y la usas cuando quieras.</p>`,
+      ejemplo: {
+        codigo: `def doble(numero):
+    return numero * 2
 
-print(calcular_iva(10000))
-print(calcular_iva(50000))` },
-      despues: '<p><code>def</code> solo <b>define</b> la máquina. No trabaja hasta que la <b>llamas</b> por su nombre con paréntesis.</p>',
+print(doble(5))
+print(doble(100))`,
+        salida: `10
+200`,
+        pasos: ['<code>def</code> significa "voy a crear una función". Se llama <code>doble</code>, y lo del paréntesis es lo que le vas a meter.', '<code>return</code> significa "entrega esto". Aquí entrega el número multiplicado por 2.', 'Una línea vacía, solo para que se lea mejor.', 'Usa la máquina con el 5. Le entrega 10.', 'La usa otra vez, ahora con 100.'],
+      },
+      despues: '<p>Crear la función no hace nada todavía: solo armaste la máquina. Trabaja cuando la <b>llamas</b>, o sea, cuando escribes su nombre con paréntesis.</p>',
     },
     {
-      titulo: 'return no es print',
-      html: `<p><code>print()</code> muestra algo a la persona. <code>return</code> entrega el valor al programa para que siga usándolo. Al llegar a un <code>return</code>, la función termina.</p>`,
-      ejemplo: { codigo: `def promedio(a, b, c):
-    return (a + b + c) / 3
+      titulo: 'return y print no son lo mismo',
+      html: `<p>Pides un domicilio. Con <code>print</code> te <b>muestran una foto</b> de la comida. Con <code>return</code> te <b>entregan</b> la comida, y puedes hacer algo con ella. Si vas a usar el resultado después, necesitas <code>return</code>.</p>`,
+      ejemplo: {
+        codigo: `def promedio(a, b):
+    return (a + b) / 2
 
-nota = promedio(4, 3, 5)
+nota = promedio(4, 3)
 if nota >= 3:
-    print("Aprobó con", nota)` },
+    print("Aprobó con", nota)`,
+        salida: 'Aprobó con 3.5',
+        pasos: ['Una función que recibe dos números.', 'Entrega el promedio.', 'Línea vacía.', 'Llama a la función y guarda lo que entregó.', 'Como lo tiene guardado, puede preguntar por él…', '…y mostrarlo.'],
+      },
     },
     {
-      titulo: 'Lo que pasa en la función se queda en ella',
-      html: `<p>Las variables creadas dentro de una función no existen afuera. Es una ventaja: puedes usar nombres simples sin dañar el resto del programa. Lo que necesites afuera, entrégalo con <code>return</code>.</p>`,
+      titulo: 'Lo de adentro se queda adentro',
+      html: `<p>Las variables que creas adentro de una función no existen afuera. Es como la cocina de un restaurante: tú no ves las ollas, solo recibes el plato. Lo que necesites afuera, entrégalo con <code>return</code>.</p>`,
     },
     {
-      titulo: 'Dividir un problema',
-      html: `<p>Las funciones evitan copiar y pegar, y convierten un problema grande en varios pequeños con nombre. Compara este código con los ciclos anidados de los números primos.</p>`,
-      ejemplo: { codigo: `def es_primo(n):
-    if n < 2:
-        return False
-    for d in range(2, n):
-        if n % d == 0:
-            return False
-    return True
+      titulo: 'Para qué sirven de verdad',
+      html: `<p>Para dos cosas: no copiar lo mismo varias veces, y partir un problema grande en pedacitos fáciles. Mira cómo la parte de abajo casi se lee en español:</p>`,
+      ejemplo: {
+        codigo: `def es_par(numero):
+    return numero % 2 == 0
 
-for numero in range(1, 20):
-    if es_primo(numero):
-        print(numero, end=" ")
-print()` },
+for n in range(1, 6):
+    if es_par(n):
+        print(n, "es par")`,
+        salida: `2 es par
+4 es par`,
+        pasos: ['Una función que responde sí o no.', 'Entrega True si es par, o False si no.', 'Línea vacía.', 'Recorre del 1 al 5.', 'Le pregunta a la función: ¿es par?', 'Si dijo que sí, lo muestra.'],
+      },
     },
   ],
   errores: [
-    { titulo: 'Olvidar el return', explicacion: 'Sin return, la función entrega None y el resultado se pierde.', mal: 'def doble(n):\n    n * 2\n\nprint(doble(4))', bien: 'def doble(n):\n    return n * 2\n\nprint(doble(4))' },
-    { titulo: 'Definirla y nunca llamarla', explicacion: 'El programa termina sin mostrar nada, porque nadie encendió la máquina.', mal: 'def saludar():\n    print("Hola")', bien: 'def saludar():\n    print("Hola")\n\nsaludar()' },
-    { titulo: 'return dentro del ciclo antes de tiempo', explicacion: 'Con esa sangría la función termina en la primera vuelta.', mal: 'def sumar(lista):\n    total = 0\n    for n in lista:\n        total += n\n        return total', bien: 'def sumar(lista):\n    total = 0\n    for n in lista:\n        total += n\n    return total' },
+    { titulo: 'Me muestra None', explicacion: 'None significa "nada". La función hizo la cuenta, pero no la entregó: le falta el return.', mal: 'def doble(n):\n    n * 2\n\nprint(doble(4))', bien: 'def doble(n):\n    return n * 2\n\nprint(doble(4))' },
+    { titulo: 'Ejecuto y no pasa nada', explicacion: 'Armaste la máquina, pero nunca la prendiste. Hay que llamarla por su nombre, con paréntesis.', mal: 'def saludar():\n    print("Hola")', bien: 'def saludar():\n    print("Hola")\n\nsaludar()' },
+    { titulo: 'Solo suma el primer número', explicacion: 'El return quedó adentro del ciclo. Apenas llega a él, la función entrega y se termina. Quítale 4 espacios.', mal: 'def sumar(lista):\n    total = 0\n    for n in lista:\n        total = total + n\n        return total', bien: 'def sumar(lista):\n    total = 0\n    for n in lista:\n        total = total + n\n    return total' },
   ],
+  enCorto: ['<code>def nombre(datos):</code> crea una instrucción tuya.', '<code>return</code> entrega el resultado para que lo uses.', 'No hace nada hasta que la llamas: <code>nombre(5)</code>.'],
   ejercicios: [
     {
       id: 'funciones-area', titulo: 'Tu primera función', dificultad: 2,
@@ -64,7 +74,7 @@ print()` },
     {
       id: 'funciones-clasificar', titulo: 'Clasificar con una función', dificultad: 3,
       enunciado: '<p>Crea <code>clasificar(nota)</code>, que devuelva <code>Excelente</code> (4.5 o más), <code>Aprobado</code> (3.0 o más) o <code>Reprobado</code>. Luego pide 2 notas y muestra la clasificación de cada una.</p>',
-      pistas: ['Pon un <code>return</code> en cada camino del condicional.', 'Llama a la función dentro de un <code>for</code> de 2 vueltas.'],
+      pistas: ['Pon un <code>return</code> en cada camino del <code>if</code>.', 'Llama a la función dentro de un <code>for</code> de 2 vueltas.'],
       inicial: '# Escribe tu programa aquí\n',
       solucion: 'def clasificar(nota):\n    if nota >= 4.5:\n        return "Excelente"\n    if nota >= 3:\n        return "Aprobado"\n    return "Reprobado"\n\n\nfor i in range(2):\n    print(clasificar(float(input("Nota: "))))',
       explicacion: 'Como return termina la función, no hace falta elif: si llegó a la segunda pregunta es porque la primera falló.',
@@ -87,7 +97,7 @@ print()` },
       pistas: ['Los números menores que 2 no son primos.', 'Si encuentras un divisor, <code>return False</code>. Si termina el ciclo sin encontrar ninguno, <code>return True</code>.', 'El último <code>return</code> va fuera del <code>for</code>.'],
       inicial: '# Escribe tu programa aquí\n',
       solucion: 'def es_primo(n):\n    if n < 2:\n        return False\n    for d in range(2, n):\n        if n % d == 0:\n            return False\n    return True\n\n\ninicio = int(input("Inicio: "))\nfinal = int(input("Final: "))\nfor numero in range(inicio, final + 1):\n    if es_primo(numero):\n        print(numero)',
-      explicacion: 'return reemplaza a la bandera y al break: apenas se sabe la respuesta, la función termina.',
+      explicacion: 'Apenas se sabe la respuesta, return la entrega y la función termina. Ya no necesitas bandera ni break.',
       requiere: [{ patron: 'def\\s+es_primo\\s*\\(', mensaje: 'Define la función es_primo.' }],
       casos: [{ entradas: ['10', '20'], salida: '11\n13\n17\n19' }, { entradas: ['0', '3'], salida: '2\n3' }],
     },

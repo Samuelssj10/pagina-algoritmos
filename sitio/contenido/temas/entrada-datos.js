@@ -1,57 +1,68 @@
 export default {
   id: 'entrada-datos',
   titulo: 'Entrada de datos',
-  resumen: 'Pedir información con input() y convertirla al tipo correcto.',
+  resumen: 'Hacerle preguntas a la persona y usar sus respuestas.',
   teoria: [
     {
-      titulo: 'Preguntar con input()',
-      html: `<p><code>input()</code> muestra un mensaje, espera a que la persona escriba y entrega lo escrito. Piensa en un mesero: pregunta, espera la respuesta y la anota. Si no la guardas en una variable, se pierde.</p>`,
-      ejemplo: { codigo: `nombre = input("¿Cómo te llamas? ")
-print(f"Hola, {nombre}")`, entradas: ['Ana'] },
+      titulo: 'Hacerle una pregunta a la persona',
+      html: `<p>Hasta ahora tus programas hablaban solos. Con <code>input</code> pueden <b>preguntar</b> y esperar la respuesta.</p>
+<p>Es como un mesero: pregunta "¿qué va a pedir?", espera y lo anota. Si no lo anota, se le olvida. Por eso la respuesta se guarda en una variable.</p>`,
+      ejemplo: {
+        codigo: `nombre = input("¿Cómo te llamas? ")
+print(f"Hola, {nombre}")`,
+        entradas: ['Ana'],
+        salida: `¿Cómo te llamas? Ana
+Hola, Ana`,
+        pasos: ['Muestra la pregunta, espera a que escribas y guarda tu respuesta en <code>nombre</code>.', 'Saluda usando lo que escribiste.'],
+      },
     },
     {
-      titulo: 'input() siempre entrega texto',
-      html: `<p>Aunque la persona escriba 25, el programa recibe <code>"25"</code>. Para hacer cuentas hay que convertirlo:</p>
-<ul><li><code>int()</code> convierte a entero: edades, cantidades, opciones de un menú.</li><li><code>float()</code> convierte a decimal: notas, pesos, estaturas.</li></ul>
-<p>Se lee de adentro hacia afuera: primero <code>input()</code> pregunta y después <code>int()</code> convierte.</p>`,
-      ejemplo: { codigo: `edad = int(input("Edad: "))
-estatura = float(input("Estatura en metros: "))
-print("En 10 años tendrás", edad + 10)
-print("Mides", estatura * 100, "centímetros")`, entradas: ['18', '1.5'] },
+      titulo: 'Lo que llega siempre es texto',
+      html: `<p>Esta parte confunde a casi todo el mundo, así que va despacio. Si escribes 18, <code>input</code> no entrega el número 18: entrega el <b>texto</b> "18". Y con textos no se pueden hacer cuentas.</p>
+<p>Para convertirlo en número, envuelves el <code>input</code>:</p>
+<ul><li><code>int( )</code> si es un número <b>entero</b>: edades, cantidades de personas.</li><li><code>float( )</code> si puede tener <b>decimales</b>: notas, pesos, dinero.</li></ul>`,
+      ejemplo: {
+        codigo: `edad = int(input("¿Cuántos años tienes? "))
+print("En 10 años tendrás", edad + 10)`,
+        entradas: ['18'],
+        salida: `¿Cuántos años tienes? 18
+En 10 años tendrás 28`,
+        pasos: ['Se lee de adentro hacia afuera: <code>input</code> pregunta, <code>int</code> convierte la respuesta en número y se guarda en <code>edad</code>.', 'Como ya es un número, se le puede sumar 10.'],
+      },
+      despues: '<p>Mira que al final hay <b>dos</b> paréntesis de cierre: uno es de <code>input</code> y el otro de <code>int</code>.</p>',
     },
     {
-      titulo: 'Entrada, proceso y salida',
-      html: `<p>Casi todos los programas de este nivel tienen la misma forma. Sepárala con líneas en blanco para leerla mejor.</p>`,
-      ejemplo: { codigo: `# Entrada
-fisica = float(input("Nota de física: "))
-quimica = float(input("Nota de química: "))
-
-# Proceso
-promedio = (fisica + quimica) / 2
-
-# Salida
-print("Promedio:", promedio)`, entradas: ['4.0', '3.0'] },
-    },
-    {
-      titulo: 'Emparejar mayúsculas',
-      html: `<p>Una persona puede escribir <code>Si</code>, <code>SI</code> o <code>si</code>. Con <code>.lower()</code> todo pasa a minúsculas y solo tienes que considerar un caso. Será muy útil cuando compares respuestas.</p>`,
-      ejemplo: { codigo: `respuesta = input("¿Tiene certificado? (si/no): ").lower()
-print("Guardé:", respuesta)`, entradas: ['SI'] },
+      titulo: 'La forma de casi todos los programas',
+      html: `<p>Piensa en una licuadora: le echas la fruta, ella licúa y sale el jugo. Los programas son iguales:</p>
+<ol><li><b>Entrada:</b> pides los datos.</li><li><b>Proceso:</b> haces las cuentas.</li><li><b>Salida:</b> muestras el resultado.</li></ol>
+<p>Cuando no sepas por dónde empezar, hazte tres preguntas: ¿qué datos me dan?, ¿qué hago con ellos?, ¿qué tengo que mostrar?</p>`,
+      ejemplo: {
+        codigo: `nota1 = float(input("Primera nota: "))
+nota2 = float(input("Segunda nota: "))
+promedio = (nota1 + nota2) / 2
+print("Promedio:", promedio)`,
+        entradas: ['4.0', '3.0'],
+        salida: `Primera nota: 4.0
+Segunda nota: 3.0
+Promedio: 3.5`,
+        pasos: ['Entrada: pide una nota. Usa <code>float</code> porque puede tener decimales.', 'Entrada: pide la otra nota y la guarda en otra caja.', 'Proceso: suma las dos y divide entre 2. El signo <code>/</code> es dividir.', 'Salida: muestra el resultado.'],
+      },
     },
   ],
   errores: [
-    { titulo: 'No convertir a número', explicacion: 'Con textos, el signo + los pega: "2" + "3" da "23".', mal: 'a = input("a: ")\nb = input("b: ")\nprint(a + b)', bien: 'a = int(input("a: "))\nb = int(input("b: "))\nprint(a + b)' },
-    { titulo: 'Usar int() con decimales', explicacion: 'int("4.5") produce un ValueError. Si el dato puede tener decimales, usa float().', mal: 'nota = int(input("Nota: "))', bien: 'nota = float(input("Nota: "))' },
-    { titulo: 'Faltan paréntesis al cerrar', explicacion: 'Hay dos paréntesis abiertos: el de int y el de input. Se cierran los dos.', mal: 'edad = int(input("Edad: ")', bien: 'edad = int(input("Edad: "))' },
+    { titulo: 'Me pega los números en vez de sumarlos', explicacion: 'Con 2 y 3 muestra 23. Sin int, Python tiene dos textos, y sumar textos es pegarlos. Conviértelos primero.', mal: 'a = input("Número: ")\nb = input("Otro número: ")\nprint(a + b)', bien: 'a = int(input("Número: "))\nb = int(input("Otro número: "))\nprint(a + b)' },
+    { titulo: 'Escribí 4.5 y el programa se cerró', explicacion: 'int solo acepta números enteros. Si el dato puede tener decimales, usa float.', mal: 'nota = int(input("Nota: "))', bien: 'nota = float(input("Nota: "))' },
+    { titulo: 'Me faltó un paréntesis al final', explicacion: 'Abriste dos: el de int y el de input. Entonces hay que cerrar dos.', mal: 'edad = int(input("Edad: ")', bien: 'edad = int(input("Edad: "))' },
   ],
+  enCorto: ['<code>input("pregunta")</code> pregunta y espera la respuesta. Guárdala en una variable.', 'Para hacer cuentas, conviértela: <code>int(input())</code> o <code>float(input())</code>.', 'Pide los datos, haz la cuenta y muestra el resultado. En ese orden.'],
   ejercicios: [
     {
       id: 'entrada-saludo', titulo: 'Saludo personalizado', dificultad: 1,
       enunciado: '<p>Pide un nombre y muestra <code>Bienvenido al sistema,</code> seguido del nombre.</p>',
-      pistas: ['Guarda lo que devuelve <code>input()</code> en una variable.', 'Un nombre es texto: no hay que convertirlo.'],
+      pistas: ['El nombre ya está guardado en la variable <code>nombre</code>. Solo falta mostrarlo.', 'Puedes usar <code>print(f"... {nombre}")</code>.'],
       inicial: 'nombre = input("Nombre: ")\n',
       solucion: 'nombre = input("Nombre: ")\nprint(f"Bienvenido al sistema, {nombre}")',
-      explicacion: 'input() entrega el texto y el f-string lo coloca dentro del mensaje.',
+      explicacion: 'input guarda lo que escribieron, y las llaves lo ponen dentro de la frase.',
       casos: [{ entradas: ['Laura'], salida: 'Bienvenido al sistema, Laura' }, { entradas: ['Pedro'], salida: 'Bienvenido al sistema, Pedro' }],
     },
     {
@@ -60,7 +71,7 @@ print("Guardé:", respuesta)`, entradas: ['SI'] },
       pistas: ['La edad es un número entero: usa <code>int()</code>.', 'Súmale 1 antes de mostrarla.'],
       inicial: '# Escribe tu programa aquí\n',
       solucion: 'edad = int(input("Edad: "))\nprint("Cumplirás:", edad + 1)',
-      explicacion: 'Sin int(), edad sería un texto y sumarle 1 daría un error.',
+      explicacion: 'Sin int la edad sería un texto, y a un texto no se le puede sumar 1.',
       casos: [{ entradas: ['17'], salida: 'Cumplirás: 18' }, { entradas: ['30'], salida: 'Cumplirás: 31' }],
     },
     {
@@ -69,16 +80,16 @@ print("Guardé:", respuesta)`, entradas: ['SI'] },
       pistas: ['Si pueden tener decimales, usa <code>float()</code>.', 'Necesitas dos <code>input()</code>, cada uno en su variable.'],
       inicial: '# Escribe tu programa aquí\n',
       solucion: 'num1 = float(input("Primer número: "))\nnum2 = float(input("Segundo número: "))\nsuma = num1 + num2\nprint("Suma:", suma)',
-      explicacion: 'Cada input() lee un dato. Se convierten al leerlos y así ya quedan listos para calcular.',
+      explicacion: 'Un input por cada dato. Con float quedan convertidos en números, listos para sumar.',
       casos: [{ entradas: ['2.5', '4'], salida: 'Suma: 6.5' }, { entradas: ['10', '-3'], salida: 'Suma: 7.0' }],
     },
     {
       id: 'entrada-promedio', titulo: 'Promedio de tres notas', dificultad: 3,
       enunciado: '<p>Pide las notas de física, química y matemáticas, en ese orden, y muestra el promedio.</p>',
-      pistas: ['El promedio es la suma dividida entre la cantidad de notas.', 'La división se hace antes que la suma. Usa paréntesis para sumar primero.'],
+      pistas: ['El promedio es sumar las tres notas y dividir entre 3. Para dividir se usa <code>/</code>.', 'Encierra la suma entre paréntesis, para que se haga primero.'],
       inicial: 'fisica = float(input("Nota de física: "))\n',
       solucion: 'fisica = float(input("Nota de física: "))\nquimica = float(input("Nota de química: "))\nmatematica = float(input("Nota de matemáticas: "))\npromedio = (fisica + quimica + matematica) / 3\nprint("Promedio:", promedio)',
-      explicacion: 'Los paréntesis obligan a sumar las tres notas antes de dividir. Sin ellos solo se dividiría la última.',
+      explicacion: 'Los paréntesis hacen que primero se sumen las tres notas. Sin ellos solo se dividiría la última.',
       casos: [{ entradas: ['4.0', '3.0', '5.0'], salida: 'Promedio: 4.0' }, { entradas: ['3.5', '2.5', '3.0'], salida: 'Promedio: 3.0' }],
     },
     {
@@ -87,7 +98,7 @@ print("Guardé:", respuesta)`, entradas: ['SI'] },
       pistas: ['El total es la cuenta más la propina.', 'El dinero puede tener decimales; las personas, no.', 'Muestra dos líneas: <code>Total:</code> y <code>Cada persona paga:</code>.'],
       inicial: '# Entrada\n\n# Proceso\n\n# Salida\n',
       solucion: 'cuenta = float(input("Valor de la cuenta: "))\npropina = float(input("Propina: "))\npersonas = int(input("Personas: "))\n\ntotal = cuenta + propina\ncada_una = total / personas\n\nprint("Total:", total)\nprint("Cada persona paga:", cada_una)',
-      explicacion: 'Guardar el total en su propia variable permite mostrarlo y también usarlo en la división.',
+      explicacion: 'El total se guarda porque se usa dos veces: para mostrarlo y para dividirlo.',
       casos: [{ entradas: ['90000', '9000', '3'], salida: 'Total: 99000.0\nCada persona paga: 33000.0' }, { entradas: ['50000', '0', '4'], salida: 'Total: 50000.0\nCada persona paga: 12500.0' }],
     },
   ],

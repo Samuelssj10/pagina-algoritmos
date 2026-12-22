@@ -1,10 +1,11 @@
 import { temas } from '../contenido/indice.js';
 import { proyectos } from '../contenido/proyectos.js';
 import { gruposCodigo } from '../contenido/practica/codigo.js';
+import * as ayuda from '../contenido/ayuda.js';
 import { gruposLogica } from '../contenido/practica/logica.js';
 import { crearEditor } from './editor.js';
 import { escapar, resaltar } from './resaltar.js';
-import { requisitosPendientes, salidaCorrecta } from './comparar.js';
+import { diagnosticar, requisitosPendientes, salidaCorrecta } from './comparar.js';
 import { describir } from './explicar.js';
 import { pintarReto } from './logica.js';
 import * as motor from './motor.js';
@@ -133,7 +134,7 @@ function siguientePaso() {
   return null;
 }
 
-const SECCIONES = { '#/ruta': 'Ruta de aprendizaje', '#/programacion': 'Práctica de programación', '#/logica': 'Práctica de lógica' };
+const SECCIONES = { '#/ruta': 'Ruta de aprendizaje', '#/programacion': 'Práctica de programación', '#/logica': 'Práctica de lógica', '#/ayuda': 'la ayuda' };
 
 function nombreDeRuta(ruta) {
   if (SECCIONES[ruta]) return SECCIONES[ruta];
@@ -154,9 +155,9 @@ function vistaInicio() {
     <div class="inicio">
       <h1>Aprende a pensar como quien programa</h1>
       <p class="entrada">Estudia y practica con Python desde el navegador, sin instalar nada. ¿Qué quieres hacer hoy?</p>
-      ${seguir ? `<p><a class="boton principal" href="${guardada}">Continuar: ${seguir}</a></p>` : ''}
+      <p>${seguir ? `<a class="boton principal" href="${guardada}">Continuar: ${seguir}</a>` : '<a class="boton principal" href="#/ayuda">Nunca he programado: empezar aquí</a>'}</p>
       <ul class="puertas">
-        ${puerta('#/ruta', 'Ruta de aprendizaje', 'Teoría paso a paso, con ejercicios y proyectos. Empieza aquí si estás aprendiendo.', hechos ? `${porcentaje} % completado` : `${temas.length} temas`)}
+        ${puerta('#/ruta', 'Ruta de aprendizaje', 'Aprende desde cero, un tema a la vez, con ejemplos y ejercicios.', hechos ? `${porcentaje} % completado` : `${temas.length} temas`)}
         ${puerta('#/programacion', 'Práctica de programación', 'Escribe programas completos y compruébalos al instante.', cuenta(deCodigo))}
         ${puerta('#/logica', 'Práctica de lógica', 'Retos para razonar, sin escribir código.', cuenta(retosLogica))}
         ${puerta('#/laboratorio', 'Laboratorio libre', 'Un editor de Python para probar lo que quieras.', 'Sin ejercicios ni correcciones')}
@@ -226,6 +227,16 @@ function vistaRuta() {
 
 const bloqueCodigo = (codigo) => `<pre class="codigo" tabindex="0"><code>${resaltar(codigo)}</code></pre>`;
 
+/** Código, lo que sale en pantalla y qué hace cada línea. */
+function vistaEjemplo({ codigo, salida, pasos }, n) {
+  const lineas = codigo.split('\n');
+  return `<div class="ejemplo">${bloqueCodigo(codigo)}
+    <h3>En la pantalla verás</h3><pre class="codigo pantalla">${escapar(salida)}</pre>
+    <details open><summary>¿Qué hace cada línea?</summary><ol class="lineas">${pasos.map((p, i) => (lineas[i].trim()
+      ? `<li value="${i + 1}"><code>${resaltar(lineas[i].trim())}</code><span>${p}</span></li>` : '')).join('')}</ol></details>
+    <button class="boton chico" data-probar="${n}">Probar en el laboratorio</button></div>`;
+}
+
 function vistaTema(t) {
   const i = temas.indexOf(t);
   const siguiente = temas[i + 1];
@@ -233,7 +244,7 @@ function vistaTema(t) {
   const seccion = (s) => {
     const n = s.ejemplo ? ejemplos.push(s.ejemplo) - 1 : -1;
     return `<section><h2>${s.titulo}</h2>${s.html}
-      ${s.ejemplo ? `${bloqueCodigo(s.ejemplo.codigo)}<button class="boton chico" data-probar="${n}">Probar en el laboratorio</button>` : ''}
+      ${s.ejemplo ? vistaEjemplo(s.ejemplo, n) : ''}
       ${s.despues ?? ''}</section>`;
   };
   main.innerHTML = `
@@ -243,10 +254,12 @@ function vistaTema(t) {
       <h1>${t.titulo}</h1>
       <p class="entrada">${t.resumen}</p>
       ${t.teoria.map(seccion).join('')}
-      <section><h2>Errores comunes</h2>
+      <section class="en-corto"><h2>En pocas palabras</h2><ul>${t.enCorto.map((x) => `<li>${x}</li>`).join('')}</ul>
+        <p class="tenue">¿Una palabra rara? Búscala en el <a href="#/ayuda">diccionario</a>.</p></section>
+      <section><h2>Si algo no te funciona</h2><p>Estos errores nos pasan a todos. Ábrelos si te suena alguno.</p>
         ${t.errores.map((e) => `<details class="error-comun"><summary>${e.titulo}</summary>
           <p>${e.explicacion}</p>
-          <div class="comparacion"><div><h3>Con error</h3>${bloqueCodigo(e.mal)}</div><div><h3>Corregido</h3>${bloqueCodigo(e.bien)}</div></div>
+          <div class="comparacion"><div><h3>Así falla</h3>${bloqueCodigo(e.mal)}</div><div><h3>Así funciona</h3>${bloqueCodigo(e.bien)}</div></div>
         </details>`).join('')}
       </section>
       <section><h2>Ejercicios</h2>
@@ -344,8 +357,8 @@ function crearConsola({ editor, alEmpezar, alTerminar }) {
   }
 
   function mostrarProblema(r) {
-    const d = describir(r);
-    error.innerHTML = `<p><b>${escapar(d.titulo)}</b></p><p>${escapar(d.texto)}</p>${d.tecnico ? `<p class="tecnico">Mensaje original: <code>${escapar(d.tecnico)}</code></p>` : ''}`;
+    const d = describir(r, editor.valor);
+    error.innerHTML = `<p><b>${escapar(d.titulo)}</b></p><p>${escapar(d.texto)}</p>${d.tecnico ? `<p class="tecnico">Así lo dice Python: <code>${escapar(d.tecnico)}</code></p>` : ''}`;
     editor.marcarError(r.linea);
   }
 
@@ -376,7 +389,7 @@ function crearConsola({ editor, alEmpezar, alTerminar }) {
 }
 
 /** Editor, botones y consola. Lo comparten el laboratorio y los ejercicios. */
-function crearTaller({ valor, etiqueta, guardar, comprobar, extra = '' }) {
+function crearTaller({ valor, etiqueta, guardar, comprobar, alIniciar, extra = '' }) {
   const caja = document.createElement('div');
   caja.className = 'taller';
   let reloj;
@@ -412,7 +425,7 @@ function crearTaller({ valor, etiqueta, guardar, comprobar, extra = '' }) {
     parar.disabled = !si;
   };
   const consola = crearConsola({ editor, alEmpezar: () => ocupar(true), alTerminar: () => ocupar(false) });
-  ejecutar.onclick = () => consola.iniciar();
+  ejecutar.onclick = () => { alIniciar?.(); consola.iniciar(); };
   parar.onclick = () => motor.detener();
   if (revisar) {
     revisar.onclick = async () => {
@@ -427,7 +440,7 @@ function crearTaller({ valor, etiqueta, guardar, comprobar, extra = '' }) {
   }
   const ayuda = document.createElement('p');
   ayuda.className = 'tenue ayuda';
-  ayuda.textContent = 'Ctrl + Enter ejecuta. Tab agrega sangría; pulsa Esc y luego Tab para salir del editor.';
+  ayuda.innerHTML = `${comprobar ? '<b>Ejecutar</b>: lo pruebas tú. <b>Comprobar solución</b>: la página lo revisa. ' : ''}La tecla Tab pone los espacios del comienzo; con Esc y luego Tab sales del cuadro.`;
   caja.append(editor.caja, botones, ayuda, consola.caja);
   limpiezas.push(() => { consola.cancelar(); motor.detener(); });
   motor.cargar();
@@ -458,7 +471,7 @@ function celebrar({ titulo, texto, siguiente }) {
 
 /* ---------- Ejercicio ---------- */
 
-const datosDeEntrada = (entradas) => (entradas.length ? entradas.map(escapar).join('\n') : '(no pide datos)');
+const datosDeEntrada = (entradas) => (entradas.length ? entradas.map(escapar).join('\n') : '(nada: este programa no pregunta)');
 
 /** Ejecuta todos los casos de prueba. Se detiene en el primer fallo del programa. */
 export async function probar(ejercicio, codigo) {
@@ -490,10 +503,10 @@ function vistaEjercicio(e) {
         ${e.clase === 'codigo' ? `<p class="tenue">Usa lo visto hasta <a href="#/tema/${e.tema.id}">${e.tema.titulo}</a>.</p>` : ''}
         <h2>Ejemplo</h2>
         <div class="comparacion">
-          <div><h3>Entrada</h3><pre class="codigo">${datosDeEntrada(primero.entradas)}</pre></div>
-          <div><h3>Salida</h3><pre class="codigo">${escapar(primero.salida)}</pre></div>
+          <div><h3>Si la persona escribe</h3><pre class="codigo">${datosDeEntrada(primero.entradas)}</pre></div>
+          <div><h3>Tu programa muestra</h3><pre class="codigo">${escapar(primero.salida)}</pre></div>
         </div>
-        ${primero.entradas.length ? '<p class="tenue">Cada línea de entrada responde a un <code>input()</code>. Los mensajes que pongas dentro de <code>input()</code> no afectan la corrección.</p>' : ''}
+        ${primero.entradas.length ? '<p class="tenue">Necesitas un <code>input()</code> por cada dato, en ese orden. La pregunta que pongas adentro puede ser la que tú quieras.</p>' : ''}
         ${esProyecto
           ? `<h2>Tu guía</h2><p class="tenue">Avanza paso a paso y marca lo que vayas logrando. Las preguntas te orientan; el programa lo decides tú.</p>
         <ol class="guia">${e.pasos.map((p, i) => `<li><label><input type="checkbox" data-paso="${i}" ${guardado.pasos?.includes(i) ? 'checked' : ''}><span><b>${p.titulo}</b>${p.guia}</span></label></li>`).join('')}</ol>`
@@ -532,7 +545,7 @@ function vistaEjercicio(e) {
     const abierta = $('#solucion details')?.open;
     $('#solucion').innerHTML = p.intentos >= intentosParaVer || p.resuelto
       ? `<details ${abierta ? 'open' : ''}><summary>${esProyecto ? 'Ver una solución posible' : 'Ver una solución explicada'}</summary>${bloqueCodigo(e.solucion)}<p>${e.explicacion}</p></details>`
-      : `<p class="tenue">${esProyecto ? 'Se habilita al resolverlo o después de comprobar tres intentos.' : 'Se habilita cuando compruebes tu primer intento.'}</p>`;
+      : `<p class="tenue">${esProyecto ? 'Aparece cuando lo resuelvas, o después de intentarlo tres veces.' : 'Aparece después de tu primer intento. Inténtalo aunque no estés seguro.'}</p>`;
   };
   pintarSolucion();
 
@@ -545,12 +558,13 @@ function vistaEjercicio(e) {
     valor: guardado.codigo ?? e.inicial,
     etiqueta: `Código para ${e.titulo}`,
     guardar: (codigo) => progreso.actualizarEjercicio(e.id, { codigo }),
+    alIniciar: () => { $('#resultados').innerHTML = ''; },
     extra: '<button class="boton" data-b="reiniciar">Reiniciar código</button>',
     async comprobar({ codigo, consola }) {
       const zona = $('#resultados');
       const igual = codigo.trim() === e.inicial.trim() || !codigo.trim();
       if (igual) {
-        zona.innerHTML = '<p class="nota">Escribe tu intento antes de comprobar.</p>';
+        zona.innerHTML = '<p class="nota">Primero escribe algo en el cuadro. No importa si no estás seguro: aquí se vale equivocarse.</p>';
         return;
       }
       zona.innerHTML = '<p class="nota">Comprobando…</p>';
@@ -569,14 +583,17 @@ function vistaEjercicio(e) {
       const fallo = casos.find((c) => !c.bien);
       zona.innerHTML = `
         <div class="veredicto ${bien ? 'ok' : 'mal'}">
-          <b>${bien ? '¡Correcto! Pasaste todas las pruebas.' : `Todavía no. Pasaste ${logrados} de ${plural(e.casos.length, 'prueba', 'pruebas')}.`}</b>
+          <b>${bien ? '¡Muy bien! Funciona en todas las pruebas.' : logrados ? `¡Vas bien! Funciona en ${logrados} de ${plural(e.casos.length, 'prueba', 'pruebas')}. Falta un poquito.` : 'Todavía no, pero vas por buen camino.'}</b>
+          ${fallo?.r.estado === 'ok' && !fallo.bien ? `<p>${diagnosticar(fallo.salida, fallo.caso.salida)}</p>` : ''}
+          ${fallo && fallo.r.estado !== 'ok' ? '<p>Tu programa se detuvo antes de terminar. Mira arriba qué pasó.</p>' : ''}
           ${pendientes.map((m) => `<p>${m}</p>`).join('')}
+          ${!bien && !antes.resuelto && antes.intentos >= 2 ? '<p>¿Llevas rato con este? Es normal. Mira una pista o la solución, entiéndela y vuelve a escribirla con tus palabras. Eso también es aprender.</p>' : ''}
         </div>
-        ${fallo ? `<div class="caso"><p><b>Primera prueba que falla</b></p>
+        ${fallo ? `<div class="caso"><p><b>Probamos tu programa con estos datos:</b></p>
           <div class="comparacion tres">
-            <div><h3>Entrada</h3><pre class="codigo">${datosDeEntrada(fallo.caso.entradas)}</pre></div>
-            <div><h3>Se esperaba</h3><pre class="codigo">${escapar(fallo.caso.salida)}</pre></div>
-            <div><h3>Tu programa mostró</h3><pre class="codigo">${escapar(fallo.salida.slice(0, 1500).trimEnd()) || '(nada)'}</pre></div>
+            <div><h3>Escribimos</h3><pre class="codigo">${datosDeEntrada(fallo.caso.entradas)}</pre></div>
+            <div><h3>Lo que debía salir</h3><pre class="codigo">${escapar(fallo.caso.salida)}</pre></div>
+            <div><h3>Lo que salió</h3><pre class="codigo">${escapar(fallo.salida.slice(0, 1500).trimEnd()) || '(nada)'}</pre></div>
           </div></div>` : ''}`;
       $('#marca-resuelto').hidden = !progreso.ejercicio(e.id).resuelto;
       const primeraVez = bien && !antes.resuelto;
@@ -604,6 +621,25 @@ function vistaEjercicio(e) {
     taller.editor.valor = e.inicial;
     $('#resultados').innerHTML = '';
   };
+}
+
+/* ---------- Ayuda ---------- */
+
+function vistaAyuda() {
+  main.innerHTML = `
+    <article class="lectura">
+      ${botonVolver('#/', 'Volver al inicio')}
+      <h1>¿Nunca has programado? Empieza aquí</h1>
+      <p class="entrada">No necesitas saber nada antes, ni ser bueno en matemáticas. Si sabes seguir una receta, puedes aprender a programar.</p>
+      <section><h2>Cómo usar esta página</h2>
+        <ol class="guia-uso">${ayuda.pasos.map((p) => `<li><b>${p.titulo}.</b> ${p.html}</li>`).join('')}</ol>
+        <p><a class="boton principal" href="#/tema/${temas[0].id}">Ir al primer tema: ${temas[0].titulo}</a></p></section>
+      <section><h2>Para qué sirve cada botón</h2>
+        <dl class="palabras">${ayuda.botones.map((b) => `<div><dt>${b.nombre}</dt><dd>${b.html}</dd></div>`).join('')}</dl></section>
+      <section><h2>Cuando algo no te salga</h2><ul>${ayuda.calma.map((c) => `<li>${c}</li>`).join('')}</ul></section>
+      <section><h2>Diccionario de palabras raras</h2><p class="tenue">No te las aprendas. Vuelve cuando te encuentres una.</p>
+        <dl class="palabras">${ayuda.palabras.map(([p, s]) => `<div><dt>${p}</dt><dd>${s}</dd></div>`).join('')}</dl></section>
+    </article>`;
 }
 
 /* ---------- Prácticas ---------- */
@@ -670,7 +706,7 @@ function vistaLaboratorio() {
     <article class="laboratorio">
       ${botonVolver(rutaAntesDelLab, nombreDeRuta(rutaAntesDelLab) ? `Volver a ${nombreDeRuta(rutaAntesDelLab)}` : 'Volver al inicio')}
       <h1>Laboratorio libre</h1>
-      <p>Python real, ejecutado en tu navegador. Experimenta sin miedo: si algo se queda en un bucle, se detiene a los 5 segundos.</p>
+      <p>Escribe lo que quieras y pulsa Ejecutar. No puedes dañar nada: si el programa se queda pegado, se detiene solo a los 5 segundos.</p>
       ${ejemplo !== null ? '<p class="nota" id="aviso-ejemplo">Estás viendo un ejemplo. Tu código guardado sigue intacto hasta que edites este. <button class="boton chico" id="volver">Volver a mi código</button></p>' : ''}
       <div id="taller"></div>
     </article>`;
@@ -719,6 +755,7 @@ function navegar() {
   if (tema) { vistaTema(tema); titulo = tema.titulo; }
   else if (ejercicio) { vistaEjercicio(ejercicio); titulo = ejercicio.titulo; }
   else if (reto) { vistaLogica(reto); titulo = reto.titulo; }
+  else if (tipo === 'ayuda') { vistaAyuda(); titulo = 'Empieza aquí'; }
   else if (tipo === 'ruta') { vistaRuta(); titulo = 'Ruta de aprendizaje'; }
   else if (tipo === 'programacion' || tipo === 'practica') { vistaProgramacion(); titulo = 'Práctica de programación'; }
   else if (tipo === 'logica' && !id) { vistaRetos(); titulo = 'Práctica de lógica'; }

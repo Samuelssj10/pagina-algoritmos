@@ -1,58 +1,79 @@
 export default {
   id: 'diccionarios',
   titulo: 'Diccionarios',
-  resumen: 'Guardar datos con una clave en lugar de una posición.',
+  resumen: 'Guardar datos con nombre, como los contactos del celular.',
   avanzado: true,
   teoria: [
     {
       titulo: 'Como los contactos del celular',
-      html: `<p>No recuerdas el número de cada persona: buscas su nombre. En un <b>diccionario</b> cada dato (<b>valor</b>) se guarda con una <b>clave</b> única para encontrarlo.</p>`,
-      ejemplo: { codigo: `precios = {"tinto": 1500, "jugo": 4000}
-print(precios["jugo"])
-print("Hay", len(precios), "productos")` },
+      html: `<p>En tu celular no buscas "el contacto número 47". Buscas "Mamá", y aparece el número. Un <b>diccionario</b> funciona igual: guardas cada dato con un <b>nombre</b>, y después lo encuentras por ese nombre.</p>
+<p>Al nombre se le dice <b>clave</b> y a lo que guarda se le dice <b>valor</b>. Se escribe con llaves <code>{ }</code>.</p>`,
+      ejemplo: {
+        codigo: `precios = {"tinto": 1500, "jugo": 4000}
+print(precios["jugo"])`,
+        salida: '4000',
+        pasos: ['Guarda dos productos. Antes de los dos puntos va el nombre, y después el precio.', 'Busca "jugo" y muestra su precio.'],
+      },
     },
     {
-      titulo: 'Agregar, cambiar y quitar',
-      html: `<p>La misma instrucción sirve para agregar y para cambiar. Si la clave no existe, se crea; si existe, se reemplaza su valor.</p>`,
-      ejemplo: { codigo: `precios = {"tinto": 1500}
+      titulo: 'Agregar y cambiar',
+      html: `<p>Se hace igual para las dos cosas. Si el nombre no estaba, lo agrega. Si ya estaba, le cambia el valor.</p>`,
+      ejemplo: {
+        codigo: `precios = {"tinto": 1500}
 precios["empanada"] = 2500
 precios["tinto"] = 1800
-print(precios)
-del precios["tinto"]
-print(precios)` },
+print(precios)`,
+        salida: `{'tinto': 1800, 'empanada': 2500}`,
+        pasos: ['Empieza solo con el tinto.', '"empanada" no estaba: la agrega.', '"tinto" ya estaba: le cambia el precio.', 'Muestra cómo quedó todo.'],
+      },
     },
     {
-      titulo: 'Buscar sin fallar',
-      html: `<p>Pedir una clave que no existe produce un <code>KeyError</code>. Pregunta antes con <code>in</code>, o usa <code>.get()</code> con un valor de respaldo.</p>`,
-      ejemplo: { codigo: `precios = {"tinto": 1500}
-producto = input("Producto: ")
+      titulo: 'Preguntar antes de buscar',
+      html: `<p>Si buscas algo que no está, el programa se cierra con un error. Pregunta primero con <code>in</code>, que significa "¿está ahí?".</p>`,
+      ejemplo: {
+        codigo: `precios = {"tinto": 1500, "jugo": 4000}
+producto = input("¿Qué quieres? ")
 if producto in precios:
     print("Cuesta", precios[producto])
 else:
-    print("No lo vendemos")
-print(precios.get("té", 0))`, entradas: ['tinto'] },
+    print("No tenemos eso")`,
+        entradas: ['pizza'],
+        salida: `¿Qué quieres? pizza
+No tenemos eso`,
+        pasos: ['La carta de precios.', 'Pregunta qué quiere.', '¿Está en la carta?', 'Si está, busca su precio.', 'Si no está…', '…lo dice, y el programa no se cierra.'],
+      },
     },
     {
-      titulo: 'Recorrer claves y valores',
-      html: `<p><code>.items()</code> entrega la clave y el valor en cada vuelta.</p>`,
-      ejemplo: { codigo: `notas = {"Ana": 4.5, "Luis": 2.8}
+      titulo: 'Pasar por todos',
+      html: `<p>Con <code>.items()</code> el <code>for</code> te entrega las dos cosas en cada vuelta: el nombre y su valor.</p>`,
+      ejemplo: {
+        codigo: `notas = {"Ana": 4.5, "Luis": 2.8}
 for nombre, nota in notas.items():
-    print(f"{nombre}: {nota}")` },
+    print(nombre, "sacó", nota)`,
+        salida: `Ana sacó 4.5
+Luis sacó 2.8`,
+        pasos: ['Dos personas con su nota.', 'En cada vuelta recibe un nombre y la nota de esa persona.', 'Los muestra.'],
+      },
     },
     {
-      titulo: 'Un contador para cada clave',
-      html: `<p>Un diccionario puede guardar muchos contadores a la vez. <code>.get(clave, 0)</code> entrega la cuenta actual, o 0 si es la primera vez.</p>`,
-      ejemplo: { codigo: `votos = {}
+      titulo: 'Contar votos',
+      html: `<p>Un diccionario puede llevar una cuenta para cada nombre. El truco está en <code>.get(nombre, 0)</code>, que quiere decir "dame lo que tengas guardado, y si no hay nada, dame 0".</p>`,
+      ejemplo: {
+        codigo: `votos = {}
 for voto in ["rojo", "azul", "rojo"]:
     votos[voto] = votos.get(voto, 0) + 1
-print(votos)` },
+print(votos)`,
+        salida: `{'rojo': 2, 'azul': 1}`,
+        pasos: ['Nadie tiene votos todavía.', 'Llegan tres votos.', 'Busca cuántos lleva ese color (0 si es el primero), le suma 1 y lo guarda.', 'Muestra el resultado.'],
+      },
     },
   ],
   errores: [
-    { titulo: 'Pedir una clave que no existe', explicacion: 'Las claves deben coincidir exactamente, también en mayúsculas.', mal: 'precios = {"tinto": 1500}\nprint(precios["Tinto"])', bien: 'precios = {"tinto": 1500}\nprint(precios.get("Tinto", "No existe"))' },
-    { titulo: 'Sumar a una clave nueva', explicacion: 'La primera vez no hay nada a qué sumarle. Usa .get() con 0.', mal: 'votos = {}\nvotos["rojo"] += 1', bien: 'votos = {}\nvotos["rojo"] = votos.get("rojo", 0) + 1' },
-    { titulo: 'Confundir clave con valor', explicacion: 'in busca en las claves. Para buscar en los valores usa .values().', mal: 'precios = {"tinto": 1500}\nprint(1500 in precios)', bien: 'precios = {"tinto": 1500}\nprint(1500 in precios.values())' },
+    { titulo: 'Dice KeyError y sí lo tengo', explicacion: 'Mira las mayúsculas. "Tinto" y "tinto" son dos nombres diferentes.', mal: 'precios = {"tinto": 1500}\nprint(precios["Tinto"])', bien: 'precios = {"tinto": 1500}\nprint(precios["tinto"])' },
+    { titulo: 'No me deja sumarle a un nombre nuevo', explicacion: 'La primera vez no hay nada guardado, y no se le puede sumar 1 a nada. Con .get empieza desde 0.', mal: 'votos = {}\nvotos["rojo"] = votos["rojo"] + 1', bien: 'votos = {}\nvotos["rojo"] = votos.get("rojo", 0) + 1' },
+    { titulo: 'Se me olvidaron las comillas en el nombre', explicacion: 'Sin comillas, Python busca una variable llamada tinto. El nombre es un texto, y los textos llevan comillas.', mal: 'precios = {"tinto": 1500}\nprint(precios[tinto])', bien: 'precios = {"tinto": 1500}\nprint(precios["tinto"])' },
   ],
+  enCorto: ['Un diccionario guarda cada dato con un nombre: <code>{"tinto": 1500}</code>.', '<code>precios["tinto"]</code> busca por el nombre.', 'Pregunta con <code>in</code> antes de buscar, para que no falle.'],
   ejercicios: [
     {
       id: 'diccionarios-precio', titulo: 'Consultar un precio', dificultad: 2,
@@ -66,10 +87,10 @@ print(votos)` },
     {
       id: 'diccionarios-pedido', titulo: 'Total del pedido', dificultad: 3,
       enunciado: '<p>Pide productos hasta que escriban <code>fin</code>. Suma los que existan; con los demás muestra <code>No disponible</code>. Al final muestra <code>Total:</code>.</p>',
-      pistas: ['Es un <code>while</code> con centinela y un acumulador.', 'Dentro del ciclo, repite la consulta del ejercicio anterior.'],
+      pistas: ['Es un <code>while</code> que para cuando escriben <code>fin</code>, y una alcancía para el total.', 'Dentro del ciclo, repite la consulta del ejercicio anterior.'],
       inicial: 'precios = {"tinto": 1500, "jugo": 4000, "empanada": 2500}\n',
       solucion: 'precios = {"tinto": 1500, "jugo": 4000, "empanada": 2500}\ntotal = 0\nproducto = input("Producto: ")\nwhile producto != "fin":\n    if producto in precios:\n        total += precios[producto]\n    else:\n        print("No disponible")\n    producto = input("Producto: ")\nprint("Total:", total)',
-      explicacion: 'Combina centinela, acumulador y búsqueda en el diccionario.',
+      explicacion: 'Tres ideas juntas: repetir hasta que digan fin, ir sumando y buscar en el diccionario.',
       casos: [{ entradas: ['tinto', 'empanada', 'fin'], salida: 'Total: 4000' }, { entradas: ['jugo', 'pizza', 'jugo', 'fin'], salida: 'No disponible\nTotal: 8000' }],
     },
     {
@@ -97,7 +118,7 @@ print(votos)` },
       pistas: ['Es el cajero automático, con un saldo por producto.', '<code>inventario.get(producto, 0)</code> sirve tanto para sumar como para saber cuánto hay.', 'Tanto <code>entra</code> como <code>sale</code> piden los mismos dos datos: puedes leerlos una sola vez.'],
       inicial: 'inventario = {}\naccion = input("Acción (entra/sale/salir): ")\n',
       solucion: 'inventario = {}\naccion = input("Acción (entra/sale/salir): ")\nwhile accion != "salir":\n    producto = input("Producto: ")\n    cantidad = int(input("Cantidad: "))\n    hay = inventario.get(producto, 0)\n    if accion == "entra":\n        inventario[producto] = hay + cantidad\n    elif cantidad > hay:\n        print("No hay suficiente")\n    else:\n        inventario[producto] = hay - cantidad\n    accion = input("Acción (entra/sale/salir): ")\nfor producto, cantidad in inventario.items():\n    print(f"{producto}: {cantidad}")',
-      explicacion: 'Con .get(producto, 0), un producto que no existe se trata igual que uno con cero unidades, y desaparece un caso especial.',
+      explicacion: 'Con .get(producto, 0), si el producto no existe es como si hubiera 0. Así no necesitas otro if.',
       casos: [{ entradas: ['entra', 'arroz', '10', 'sale', 'arroz', '4', 'entra', 'leche', '3', 'salir'], salida: 'arroz: 6\nleche: 3' }, { entradas: ['sale', 'pan', '1', 'entra', 'pan', '5', 'entra', 'pan', '2', 'sale', 'pan', '9', 'salir'], salida: 'No hay suficiente\nNo hay suficiente\npan: 7' }],
     },
   ],

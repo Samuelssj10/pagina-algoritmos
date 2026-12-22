@@ -8,6 +8,7 @@ import { gruposCodigo } from '../sitio/contenido/practica/codigo.js';
 import { gruposLogica } from '../sitio/contenido/practica/logica.js';
 import { proyectos } from '../sitio/contenido/proyectos.js';
 import { requisitosPendientes, salidaCorrecta } from '../sitio/js/comparar.js';
+import { explicarError } from '../sitio/js/explicar.js';
 
 const aqui = dirname(fileURLToPath(import.meta.url));
 const fallas = [];
@@ -15,6 +16,13 @@ const falla = (donde, que) => fallas.push(`${donde}: ${que}`);
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const ids = new Set();
 const trabajos = [];
+
+// El corrector debe ser flexible con los espacios, pero no con el resultado.
+for (const [a, b, iguales] of [
+  ['Fahrenheit:-40.0', 'Fahrenheit: -40.0', true], ['Fahrenheit:77', 'Fahrenheit: 77.0', true], ['$ 20', '$20.0', true], ['area 5', 'Área: 5.0', true], ['Hola Ana', '¡Hola, Ana!', true], ['Total: 5', 'Suma: 5', false],
+  ['7x1=7', '7 x 1 = 7', true], ['Fahrenheit: 40.0', 'Fahrenheit: -40.0', false], ['12 3', '1 23', false],
+  ['1 2 3', '123', false], ['BNB', 'B N B', false], ['****', '***', false], ['Total: 5.1', 'Total: 5.2', false], ['a\nb', 'a b', false],
+]) if (salidaCorrecta(a, b) !== iguales) falla('comparar.js', `"${a}" y "${b}" deberían ser ${iguales ? 'iguales' : 'distintos'}`);
 
 const archivos = (await readdir(join(aqui, '../sitio/contenido/temas'))).filter((f) => f.endsWith('.js'));
 if (archivos.length !== temas.length) falla('indice.js', `hay ${archivos.length} archivos de tema y ${temas.length} registrados`);
@@ -56,8 +64,13 @@ for (const t of temas) {
 
   for (const s of t.teoria ?? []) {
     if (!s.titulo || !s.html) falla(t.id, 'sección de teoría incompleta');
-    if (s.ejemplo) trabajos.push({ tipo: 'ejemplo', donde: `${t.id} / ${s.titulo}`, codigo: s.ejemplo.codigo, entradas: s.ejemplo.entradas ?? [], modo: 'prueba' });
+    if (!s.ejemplo) continue;
+    const donde = `${t.id} / ${s.titulo}`;
+    const lineas = s.ejemplo.codigo.split('\n').length;
+    if (s.ejemplo.pasos?.length !== lineas) falla(donde, `explica ${s.ejemplo.pasos?.length ?? 0} líneas y el ejemplo tiene ${lineas}`);
+    trabajos.push({ tipo: 'ejemplo', donde, codigo: s.ejemplo.codigo, entradas: s.ejemplo.entradas ?? [], esperada: s.ejemplo.salida, modo: 'interactivo' });
   }
+  if (!(t.enCorto?.length >= 2)) falla(t.id, 'falta el resumen enCorto');
   for (const e of t.errores ?? []) for (const k of ['titulo', 'explicacion', 'mal', 'bien']) if (!e[k]) falla(t.id, `error común sin ${k}`);
 
   revisarOrden(t.id, t.ejercicios ?? []);
@@ -103,6 +116,19 @@ for (const g of gruposLogica) {
   }
 }
 
+// Errores típicos de quien empieza y una frase que debe aparecer en la explicación.
+for (const [codigo, frase] of [
+  ['print("Hola)', 'comillas'], ['print(“Hola”)', 'curvas'], ['print "Hola"', 'faltan los paréntesis'], ['Print("a")', 'Se escribe print'],
+  ['print(Hola)', 'entre comillas'], ['pritn("x")', '¿Quisiste escribir print?'], ['print("a"', 'no lo cerraste'], ['print("a"))', 'sobra'],
+  ['x == 5', 'un solo ='], ['x = 5\nif x = 5:\n    print(1)', 'se usan dos'], ['if 5 > 3\n    print(1)', 'dos puntos'], ['if 5 > 3:\nprint(1)', 'Tab'],
+  [' x = 5', 'espacios de más'], ['1nota = 5', 'empezar con un número'], ['mi nota = 5', 'no puede llevar espacios'], ['nota-final = 5', 'guion'],
+  ['5 = x', 'al revés'], ['else:\n    print(1)', 'sin su if'], ['if True:\n    print(1)\nprint(2)\nelse:\n    print(3)', 'sin su if'],
+  ['if 1 > 3:\n    print(1)\nelse 1 < 2:\n    print(2)', 'sin condición'], ['nota = 4,5\nprint(nota + 1)', 'punto'], ['print(float("4,5"))', '4.5'],
+  ['Si 5 > 3:\n    print(1)', 'inglés'], ['Escribir "Hola"', 'inglés'], ['for i in 5:\n    print(i)', 'range'], ['a = 5\nif a => 3:\n    print(1)', '>='],
+  ['if 1 > 0 && 2 > 1:\n    print(1)', 'and'], ['x = 5\nx++', 'x = x + 1'], ['class = 5', 'ya usa'], ['whille True:\n    pass', 'escribir while'], ['While 1 > 2:\n    pass', 'escribir while'], ['esle:\n    pass', 'Hay algo mal escrito'], ['nombre = "Ana"\nprint(nombr)', 'nombre'],
+  ['print(int("4.5"))', 'float()'], ['print("a" + 5)', 'juntando'], ['def f(a):\n    return a\nf()', 'def'], ['print(5 / 0)', 'cero'], ['break', 'ciclo'],
+]) trabajos.push({ tipo: 'error', donde: `explicar.js / ${JSON.stringify(codigo)}`, codigo, entradas: [], frase, modo: 'prueba' });
+
 // Se reparte entre varios procesos de Python para terminar antes.
 function lote(parte) {
   return new Promise((resolver, rechazar) => {
@@ -127,11 +153,17 @@ const resultados = (await Promise.all(partes.map(lote))).flat();
 
 trabajos.forEach((t, i) => {
   const r = resultados[i];
-  if (t.tipo === 'inicial') {
+  if (t.tipo === 'error') {
+    const texto = r.estado === 'error' ? explicarError(r, t.codigo) : '(no hubo error)';
+    if (!texto.includes(t.frase)) falla(t.donde, `se esperaba "${t.frase}" y dice: ${texto}`);
+  } else if (t.tipo === 'inicial') {
     if (r.estado === 'ok' && salidaCorrecta(r.salida, t.esperada) && !requisitosPendientes(t.codigo, t.ejercicio.requiere).length) falla(t.donde, 'el código inicial ya resuelve el ejercicio');
   } else if (r.estado !== 'ok') falla(t.donde, `${r.tipo ?? r.estado}: ${r.mensaje ?? ''} (línea ${r.linea ?? '?'})`);
   else if (r.usadas !== t.entradas.length) falla(t.donde, `usó ${r.usadas} de ${t.entradas.length} entradas`);
-  else if (t.tipo === 'solucion' && !salidaCorrecta(r.salida, t.esperada)) falla(t.donde, `salida distinta\n    esperada: ${JSON.stringify(t.esperada)}\n    obtenida: ${JSON.stringify(r.salida)}`);
+  else if (t.tipo === 'ejemplo') {
+    const limpia = (x) => x.split('\n').map((l) => l.trimEnd()).join('\n').trimEnd();
+    if (limpia(r.salida) !== limpia(t.esperada ?? '')) falla(t.donde, `la pantalla del ejemplo no coincide\n    escrita: ${JSON.stringify(t.esperada)}\n    real:    ${JSON.stringify(r.salida)}`);
+  } else if (t.tipo === 'solucion' && !salidaCorrecta(r.salida, t.esperada)) falla(t.donde, `salida distinta\n    esperada: ${JSON.stringify(t.esperada)}\n    obtenida: ${JSON.stringify(r.salida)}`);
 });
 
 const total = temas.reduce((n, t) => n + t.ejercicios.length, 0);

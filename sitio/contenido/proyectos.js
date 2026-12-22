@@ -164,7 +164,7 @@ else:
       { titulo: 'Dibuja la barra', guia: '¿Cómo muestras varios asteriscos en la misma línea que el número del equipo? ¿Cuándo saltas de línea?' },
       { titulo: 'Recuerda al campeón', guia: 'Necesitas recordar dos cosas de él. ¿Con qué valor empiezan los puntos del mejor, si todos podrían terminar en 0?' },
       { titulo: 'Busca invictos', guia: 'Hay dos preguntas distintas: "¿este equipo perdió?" y "¿hubo algún invicto?". ¿Cuál se reinicia con cada equipo y cuál no?' },
-      { titulo: 'Haz una prueba de escritorio', guia: 'Con 2 equipos y 1 partido, escribe en una tabla el valor de cada variable después de cada vuelta.' },
+      { titulo: 'Síguelo con papel y lápiz', guia: 'Con 2 equipos y 1 partido, escribe en una tabla el valor de cada variable después de cada vuelta.' },
     ],
     inicial: 'equipos = int(input("Equipos: "))\npartidos = int(input("Partidos por equipo: "))\n',
     solucion: `equipos = int(input("Equipos: "))
@@ -277,7 +277,7 @@ while accion != "salir":
     accion = input("Acción: ")
 
 total = 0
-for cantidad in libros.values():
+for titulo, cantidad in libros.items():
     total += cantidad
 print("Total de ejemplares:", total)`,
     explicacion: 'Las funciones guardan las reglas de la biblioteca y el programa principal solo dirige. leer_cantidad devuelve 0 como señal de "no sirve", porque 0 nunca es una cantidad válida.',

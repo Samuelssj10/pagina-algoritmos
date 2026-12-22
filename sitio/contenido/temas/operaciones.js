@@ -1,58 +1,81 @@
 export default {
   id: 'operaciones',
   titulo: 'Operaciones aritméticas',
-  resumen: 'Calcular con +, -, *, /, //, % y **, y redondear resultados.',
+  resumen: 'Hacer cuentas con Python: sumar, dividir, repartir y sacar porcentajes.',
   teoria: [
     {
-      titulo: 'Los operadores',
-      html: `<table><tr><th>Operador</th><th>Qué hace</th><th>Ejemplo</th><th>Resultado</th></tr>
-<tr><td><code>+ - *</code></td><td>Suma, resta y multiplicación</td><td><code>4 * 3</code></td><td>12</td></tr>
-<tr><td><code>/</code></td><td>División (siempre con decimales)</td><td><code>7 / 2</code></td><td>3.5</td></tr>
-<tr><td><code>//</code></td><td>División entera: cuántas veces cabe</td><td><code>7 // 2</code></td><td>3</td></tr>
-<tr><td><code>%</code></td><td>Módulo: lo que sobra</td><td><code>7 % 2</code></td><td>1</td></tr>
-<tr><td><code>**</code></td><td>Potencia</td><td><code>3 ** 2</code></td><td>9</td></tr></table>`,
+      titulo: 'Python también es calculadora',
+      html: `<p>Las cuentas de siempre, con estos signos:</p>
+<table><tr><th>Para</th><th>Se escribe</th><th>Da</th></tr>
+<tr><td>Sumar</td><td><code>5 + 3</code></td><td>8</td></tr>
+<tr><td>Restar</td><td><code>5 - 3</code></td><td>2</td></tr>
+<tr><td>Multiplicar</td><td><code>5 * 3</code></td><td>15</td></tr>
+<tr><td>Dividir</td><td><code>7 / 2</code></td><td>3.5</td></tr>
+<tr><td>Elevar (3 al cuadrado)</td><td><code>3 ** 2</code></td><td>9</td></tr></table>
+<p>¿Por qué a veces sale <code>8.0</code> y no <code>8</code>? Porque al dividir, Python siempre deja decimales. Es el mismo número. En los ejercicios te valen los dos.</p>`,
     },
     {
       titulo: 'Repartir dulces: // y %',
-      html: `<p>Tienes 17 dulces para 5 niños. A cada uno le tocan 3 (<code>17 // 5</code>) y sobran 2 (<code>17 % 5</code>). Los dos operadores trabajan juntos: uno dice cuánto cabe y el otro cuánto queda.</p>`,
-      ejemplo: { codigo: `dulces = 17
+      html: `<p>Tienes 17 dulces para 5 niños. A cada uno le tocan 3 y te sobran 2. Python tiene un signo para cada respuesta:</p>
+<ul><li><code>17 // 5</code> dice <b>cuántos le tocan</b> a cada uno: 3.</li><li><code>17 % 5</code> dice <b>cuántos sobran</b>: 2. Aquí el % no tiene nada que ver con porcentajes.</li></ul>`,
+      ejemplo: {
+        codigo: `dulces = 17
 ninos = 5
 print("A cada uno:", dulces // ninos)
-print("Sobran:", dulces % ninos)` },
+print("Sobran:", dulces % ninos)`,
+        salida: `A cada uno: 3
+Sobran: 2`,
+        pasos: ['Hay 17 dulces.', 'Hay 5 niños.', 'Reparte: el 5 cabe 3 veces en 17.', 'Muestra lo que sobró después de repartir.'],
+      },
     },
     {
-      titulo: 'Separar las cifras de un número',
-      html: `<p>Dividir entre 10 quita la última cifra. El módulo 10 entrega esa última cifra. Con eso puedes desarmar cualquier número.</p>`,
-      ejemplo: { codigo: `numero = 472
-print("Unidades:", numero % 10)
-print("Decenas:", (numero // 10) % 10)
-print("Centenas:", numero // 100)` },
+      titulo: 'Un truco: sacar las cifras de un número',
+      html: `<p>Si repartes cualquier número entre 10, lo que sobra es su <b>última cifra</b>. Y lo que toca a cada uno es el número <b>sin</b> esa cifra. Pruébalo con 47: 47 entre 10 da 4 y sobran 7.</p>`,
+      ejemplo: {
+        codigo: `numero = 47
+print("Última cifra:", numero % 10)
+print("Sin la última:", numero // 10)`,
+        salida: `Última cifra: 7
+Sin la última: 4`,
+        pasos: ['Guarda el 47.', 'Lo que sobra al repartir entre 10: el 7.', 'Lo que queda al quitar esa cifra: el 4.'],
+      },
     },
     {
-      titulo: 'El orden de las operaciones',
-      html: `<p>Python sigue el orden de las matemáticas: paréntesis, potencias, multiplicaciones y divisiones, y al final sumas y restas. Si dudas, usa paréntesis.</p>`,
-      ejemplo: { codigo: `print(2 + 3 * 4)
-print((2 + 3) * 4)` },
+      titulo: '¿Qué cuenta se hace primero?',
+      html: `<p>Igual que en el colegio: primero se multiplica y se divide, y después se suma y se resta. Lo que pongas entre <b>paréntesis</b> va antes que todo. Si tienes dudas, pon paréntesis.</p>`,
+      ejemplo: {
+        codigo: `print(2 + 3 * 4)
+print((2 + 3) * 4)`,
+        salida: `14
+20`,
+        pasos: ['Primero 3 por 4, que da 12. Después le suma 2.', 'Primero lo del paréntesis, 2 más 3, que da 5. Después lo multiplica por 4.'],
+      },
     },
     {
-      titulo: 'Porcentajes y redondeo',
-      html: `<p>El 19 % de un valor es <code>valor * 19 / 100</code>, o lo que es igual, <code>valor * 0.19</code>. Para mostrar menos decimales usa <code>round(numero, decimales)</code>.</p>`,
-      ejemplo: { codigo: `pesos = 100000
-tasa_euro = 4400
-euros = pesos / tasa_euro
-print("Sin redondear:", euros)
-print("Redondeado:", round(euros, 2))` },
+      titulo: 'Porcentajes y decimales larguísimos',
+      html: `<p>Para sacar un porcentaje, multiplica por el número y divide entre 100. El 19 % de un precio es <code>precio * 19 / 100</code>.</p>
+<p>Si el resultado sale con muchos decimales, <code>round</code> lo recorta. El 2 dice cuántos decimales dejar.</p>`,
+      ejemplo: {
+        codigo: `precio = 9990
+iva = precio * 19 / 100
+print("IVA:", iva)
+print("Dividido en 7:", round(precio / 7, 2))`,
+        salida: `IVA: 1898.1
+Dividido en 7: 1427.14`,
+        pasos: ['Guarda el precio.', 'Calcula cuánto es el 19 %.', 'Muestra el IVA.', 'Divide entre 7 y deja solo 2 decimales. Sin <code>round</code> saldría 1427.142857142857.'],
+      },
     },
   ],
   errores: [
-    { titulo: 'Olvidar los paréntesis en un promedio', explicacion: 'Sin paréntesis solo se divide el último número.', mal: 'promedio = 4 + 3 + 5 / 3', bien: 'promedio = (4 + 3 + 5) / 3' },
-    { titulo: 'Usar ^ para elevar', explicacion: 'En Python la potencia es **. El símbolo ^ hace otra operación y no avisa.', mal: 'area = lado ^ 2', bien: 'area = lado ** 2' },
-    { titulo: 'Restar el porcentaje como si fuera dinero', explicacion: 'Restar 10 quita 10 pesos. Primero hay que calcular cuánto es el 10 %.', mal: 'total = precio - 10', bien: 'descuento = precio * 10 / 100\ntotal = precio - descuento' },
+    { titulo: 'El promedio me da mal', explicacion: 'Sin paréntesis solo se divide el último número. Primero hay que sumar todo, y para eso son los paréntesis.', mal: 'promedio = 4 + 3 + 5 / 3', bien: 'promedio = (4 + 3 + 5) / 3' },
+    { titulo: 'Usé una x para multiplicar', explicacion: 'Python cree que x es una variable. Para multiplicar se usa el asterisco *.', mal: 'total = 3 x 5', bien: 'total = 3 * 5' },
+    { titulo: 'Le resté 10 en vez del 10 %', explicacion: 'Restar 10 quita diez pesos. Primero calcula cuánta plata es el 10 % y después réstala.', mal: 'total = precio - 10', bien: 'descuento = precio * 10 / 100\ntotal = precio - descuento' },
   ],
+  enCorto: ['<code>*</code> multiplica, <code>/</code> divide y <code>**</code> eleva.', '<code>//</code> dice cuántas veces cabe y <code>%</code> dice cuánto sobra.', 'Lo que va entre paréntesis se hace primero.'],
   ejercicios: [
     {
       id: 'operaciones-rectangulo', titulo: 'Área y perímetro', dificultad: 1,
-      enunciado: '<p>Pide la base y la altura de un rectángulo. Muestra su área y su perímetro.</p>',
+      enunciado: '<p>Pide la base y la altura de un rectángulo. Muestra su área (lo que mide por dentro) y su perímetro (lo que mide el borde).</p>',
       pistas: ['Área: base por altura.', 'Perímetro: dos veces la suma de base y altura.'],
       inicial: 'base = float(input("Base: "))\naltura = float(input("Altura: "))\n',
       solucion: 'base = float(input("Base: "))\naltura = float(input("Altura: "))\narea = base * altura\nperimetro = 2 * (base + altura)\nprint("Área:", area)\nprint("Perímetro:", perimetro)',
@@ -65,16 +88,16 @@ print("Redondeado:", round(euros, 2))` },
       pistas: ['El subtotal es precio por cantidad.', 'El IVA se calcula sobre el subtotal: <code>subtotal * 19 / 100</code>.'],
       inicial: 'precio = int(input("Precio unitario: "))\ncantidad = int(input("Cantidad: "))\n',
       solucion: 'precio = int(input("Precio unitario: "))\ncantidad = int(input("Cantidad: "))\nsubtotal = precio * cantidad\niva = subtotal * 19 / 100\ntotal = subtotal + iva\nprint("Subtotal:", subtotal)\nprint("IVA:", iva)\nprint("Total:", total)',
-      explicacion: 'Cada resultado se guarda en una variable porque el siguiente cálculo lo necesita.',
+      explicacion: 'Se guarda cada resultado porque la siguiente cuenta lo necesita.',
       casos: [{ entradas: ['25000', '3'], salida: 'Subtotal: 75000\nIVA: 14250.0\nTotal: 89250.0' }, { entradas: ['1000', '1'], salida: 'Subtotal: 1000\nIVA: 190.0\nTotal: 1190.0' }],
     },
     {
       id: 'operaciones-salario', titulo: 'Liquidación de salario', dificultad: 3,
-      enunciado: '<p>Pide las horas trabajadas y el valor de la hora. Descuenta 4 % de salud y 4 % de pensión, ambos sobre el salario bruto. Muestra el bruto, el total de descuentos y el neto.</p>',
+      enunciado: '<p>Pide las horas trabajadas y el valor de la hora. El <b>salario bruto</b> es lo que ganó en total. A eso se le quita 4 % de salud y 4 % de pensión, y lo que queda es el <b>salario neto</b>. Muestra el bruto, cuánto se descontó y el neto.</p>',
       pistas: ['Bruto: horas por valor de la hora.', 'Los dos descuentos se calculan sobre el bruto, no uno después del otro.', 'Neto: bruto menos los dos descuentos.'],
       inicial: '# Escribe tu programa aquí\n',
       solucion: 'horas = int(input("Horas: "))\nvalor_hora = float(input("Valor de la hora: "))\nbruto = horas * valor_hora\nsalud = bruto * 4 / 100\npension = bruto * 4 / 100\ndescuentos = salud + pension\nneto = bruto - descuentos\nprint("Salario bruto:", bruto)\nprint("Descuentos:", descuentos)\nprint("Salario neto:", neto)',
-      explicacion: 'Separar salud y pensión en variables deja claro de dónde sale cada valor, aunque aquí el porcentaje sea el mismo.',
+      explicacion: 'Primero lo que ganó, después lo que se le quita y al final lo que le queda. Una caja para cada cosa y no te enredas.',
       casos: [{ entradas: ['160', '10000'], salida: 'Salario bruto: 1600000.0\nDescuentos: 128000.0\nSalario neto: 1472000.0' }, { entradas: ['10', '5000'], salida: 'Salario bruto: 50000.0\nDescuentos: 4000.0\nSalario neto: 46000.0' }],
     },
     {
