@@ -149,18 +149,18 @@ function vistaInicio() {
   const guardada = progreso.ultimo();
   const seguir = nombreDeRuta(guardada);
   const cuenta = (lista) => `${lista.filter(resuelto).length} de ${lista.length} resueltos`;
-  const puerta = (ruta, titulo, texto, detalle) => `<li><a href="${ruta}">
-    <h2>${titulo}</h2><p>${texto}</p><small>${detalle}</small></a></li>`;
+  const puerta = (ruta, dibujo, titulo, texto, detalle) => `<li><a href="${ruta}">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${dibujo}"/></svg><h2>${titulo}</h2><p>${texto}</p><small>${detalle}</small></a></li>`;
   main.innerHTML = `
     <div class="inicio">
       <h1>Aprende a pensar como quien programa</h1>
       <p class="entrada">Estudia y practica con Python desde el navegador, sin instalar nada. ¿Qué quieres hacer hoy?</p>
       <p>${seguir ? `<a class="boton principal" href="${guardada}">Continuar: ${seguir}</a>` : '<a class="boton principal" href="#/ayuda">Nunca he programado: empezar aquí</a>'}</p>
       <ul class="puertas">
-        ${puerta('#/ruta', 'Ruta de aprendizaje', 'Aprende desde cero, un tema a la vez, con ejemplos y ejercicios.', hechos ? `${porcentaje} % completado` : `${temas.length} temas`)}
-        ${puerta('#/programacion', 'Práctica de programación', 'Escribe programas completos y compruébalos al instante.', cuenta(deCodigo))}
-        ${puerta('#/logica', 'Práctica de lógica', 'Retos para razonar, sin escribir código.', cuenta(retosLogica))}
-        ${puerta('#/laboratorio', 'Laboratorio libre', 'Un editor de Python para probar lo que quieras.', 'Sin ejercicios ni correcciones')}
+        ${puerta('#/ruta', 'M12 6.500C10 5 7 4.500 3.500 5v13.500c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500V20', 'Ruta de aprendizaje', 'Aprende desde cero, un tema a la vez, con ejemplos y ejercicios.', hechos ? `${porcentaje} % completado` : `${temas.length} temas`)}
+        ${puerta('#/programacion', 'M8.500 7l-5 5 5 5M15.500 7l5 5-5 5', 'Práctica de programación', 'Escribe programas completos y compruébalos al instante.', cuenta(deCodigo))}
+        ${puerta('#/logica', 'M9.500 18h5M10.500 21h3M12 3a6 6 0 0 0-3.500 10.900c.7.500 1 1.300 1 2.100h5c0-.8.3-1.600 1-2.100A6 6 0 0 0 12 3z', 'Práctica de lógica', 'Retos para razonar, sin escribir código.', cuenta(retosLogica))}
+        ${puerta('#/laboratorio', 'M9.500 3h5M10.500 3v6L5 18.500A1.700 1.700 0 0 0 6.500 21h11a1.700 1.700 0 0 0 1.500-2.500L13.500 9V3M7.500 15h9', 'Laboratorio libre', 'Un editor de Python para probar lo que quieras.', 'Sin ejercicios ni correcciones')}
       </ul>
     </div>`;
 }
@@ -230,7 +230,7 @@ const bloqueCodigo = (codigo) => `<pre class="codigo" tabindex="0"><code>${resal
 /** Código, lo que sale en pantalla y qué hace cada línea. */
 function vistaEjemplo({ codigo, salida, pasos }, n) {
   const lineas = codigo.split('\n');
-  return `<div class="ejemplo">${bloqueCodigo(codigo)}
+  return `<div class="ejemplo"><h3>El programa</h3>${bloqueCodigo(codigo)}
     <h3>En la pantalla verás</h3><pre class="codigo pantalla">${escapar(salida)}</pre>
     <details open><summary>¿Qué hace cada línea?</summary><ol class="lineas">${pasos.map((p, i) => (lineas[i].trim()
       ? `<li value="${i + 1}"><code>${resaltar(lineas[i].trim())}</code><span>${p}</span></li>` : '')).join('')}</ol></details>
@@ -253,16 +253,21 @@ function vistaTema(t) {
       <p class="tenue">Tema ${i + 1} de ${temas.length}${t.avanzado ? ' <span class="etiqueta">Avanzado</span>' : ''}</p>
       <h1>${t.titulo}</h1>
       <p class="entrada">${t.resumen}</p>
+      <div class="indice" role="group" aria-label="Ir a una parte del tema">
+        <button class="boton chico" data-ir="resumen">Resumen</button>
+        <button class="boton chico" data-ir="fallas">Si algo no te funciona</button>
+        <button class="boton chico" data-ir="ejercicios">Ejercicios (${resueltos(t)} de ${t.ejercicios.length})</button>
+      </div>
       ${t.teoria.map(seccion).join('')}
-      <section class="en-corto"><h2>En pocas palabras</h2><ul>${t.enCorto.map((x) => `<li>${x}</li>`).join('')}</ul>
+      <section class="en-corto" id="resumen"><h2>En pocas palabras</h2><ul>${t.enCorto.map((x) => `<li>${x}</li>`).join('')}</ul>
         <p class="tenue">¿Una palabra rara? Búscala en el <a href="#/ayuda">diccionario</a>.</p></section>
-      <section><h2>Si algo no te funciona</h2><p>Estos errores nos pasan a todos. Ábrelos si te suena alguno.</p>
+      <section id="fallas"><h2>Si algo no te funciona</h2><p>Estos errores nos pasan a todos. Ábrelos si te suena alguno.</p>
         ${t.errores.map((e) => `<details class="error-comun"><summary>${e.titulo}</summary>
           <p>${e.explicacion}</p>
           <div class="comparacion"><div><h3>Así falla</h3>${bloqueCodigo(e.mal)}</div><div><h3>Así funciona</h3>${bloqueCodigo(e.bien)}</div></div>
         </details>`).join('')}
       </section>
-      <section><h2>Ejercicios</h2>
+      <section id="ejercicios"><h2>Ejercicios</h2>
         ${resueltos(t) === t.ejercicios.length ? `<p class="veredicto ok"><b>¡Excelente! Terminaste este módulo.</b></p>` : ''}
         <ol class="ruta">${t.ejercicios.map((e, n) => {
           const p = progreso.ejercicio(e.id);
@@ -288,6 +293,8 @@ function vistaTema(t) {
     pintar();
     pintarMenu(t.id);
   };
+  const suave = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  $$('[data-ir]').forEach((b) => { b.onclick = () => $(`#${b.dataset.ir}`).scrollIntoView({ behavior: suave }); });
   $$('[data-probar]').forEach((b) => {
     b.onclick = () => {
       codigoParaLab = ejemplos[b.dataset.probar].codigo;
